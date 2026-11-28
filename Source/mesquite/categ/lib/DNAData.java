@@ -256,6 +256,35 @@ public class DNAData extends MolecularData {
 		return getDNAColorOfState(istate);
 	}
 
+	/*.................................................................................................................*/
+
+	public Color getColorOfAminoAcid(int ic, int it, boolean emphasizeDegeneracy){
+
+		if (ic<0 || it<0)
+			return null;
+		else if (!isCoding(ic)) {
+			Color color = getColorOfStates(ic, it);
+			//return color;
+			return ColorDistribution.brighter(color, 0.6);
+		}
+		else {
+			long s = getAminoAcid(ic,it,true);
+			if (!CategoricalState.isImpossible(s)) {
+				Color color;
+				 if (emphasizeDegeneracy) {
+					 color = ProteinData.getAminoAcidColor(s, Color.white);
+					 color = alterColorToDeemphasizeDegeneracy(ic,s,color);
+				 } else
+					 color = ProteinData.getAminoAcidColor(s, ProteinData.multistateColor);
+				return color;
+			}
+			else {
+				return getColorOfStates(ic, it);
+
+			}
+		}
+	}
+
 	/* .......................................... CategoricalData .................................................. */
 	/** Gets the color representing state(s) of character ic in taxon it */
 	public Color getColorOfStates(int ic, int it) {
