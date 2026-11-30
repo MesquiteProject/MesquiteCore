@@ -180,6 +180,12 @@ public class ShortArray implements Listable {
 		return array;
 	}
 	/*...........................................................*/
+	public static void assignAll(short[] array, short v) {
+	if (array != null)
+		for (int i=0; i<array.length; i++)
+			array[i] =  v;
+	}
+	/*...........................................................*/
 	public static short[] resetArrayToSize(short[] array, int newNum) {
 	if (array == null || array.length!=newNum)
 		return new short[newNum];
