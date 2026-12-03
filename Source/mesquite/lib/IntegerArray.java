@@ -161,6 +161,12 @@ public class IntegerArray  implements Listable  {
 				values[i][k] =  0;
 	}
 	/*...........................................................*/
+	public static void assignAll(int[] array, int v) {
+	if (array != null)
+		for (int i=0; i<array.length; i++)
+			array[i] =  v;
+	}
+	/*...........................................................*/
 	public void deassignArray(){
 		for (int i=0; i<values.length; i++)
 			values[i] =  MesquiteInteger.unassigned;
@@ -386,6 +392,20 @@ public class IntegerArray  implements Listable  {
 			for (int i=getSize(); i<newNum; i++)
 				newIntValues[i]=MesquiteInteger.unassigned;
 		values=newIntValues;
+	}
+	/*...........................................................*/
+	public static int[] resetArrayAtLeast(int[] array, int newNum) {
+	if (array == null || array.length<newNum)
+		return new int[newNum];
+		zeroArray(array);
+		return array;
+	}
+	/*...........................................................*/
+	public static int[] resetArrayToSize(int[] array, int newNum) {
+	if (array == null || array.length!=newNum)
+		return new int[newNum];
+		zeroArray(array);
+		return array;
 	}
 	/*...........................................................*/
 	public void addParts(int starting, int num) {
