@@ -1386,8 +1386,8 @@ class MTWExtra extends TreeDisplayExtra implements Commandable, TreeDisplayExtra
 			Parser parser = new Parser(arguments);
 			int branch = MesquiteInteger.fromString(parser.getFirstToken());
 
-			boolean inside = MesquiteBoolean.fromTrueFalseString(parser.getNextToken());  //WAYNECHECK: is this and the next line  reversed?
 			boolean mark = MesquiteBoolean.fromTrueFalseString(parser.getNextToken());
+			boolean inside = MesquiteBoolean.fromTrueFalseString(parser.getNextToken()); 
 			if (MesquiteInteger.isCombinable(branch)){
 				MesquiteTree myTree = (MesquiteTree)treeDisplay.getTree();
 				MesquiteTree originalTree = (MesquiteTree)treeDisplay.getOriginalTree();

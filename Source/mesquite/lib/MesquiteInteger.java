@@ -343,6 +343,29 @@ public class MesquiteInteger implements Listable, Nameable{
 		return minimum(a,minimum(b,minimum(c,d)));
 	}
 	
+	public void setMeIfIAmMoreThan(int n){
+		if (isUnassigned() || isInfinite())
+			setValue(n);
+		else if (value>n) {
+			value = n;
+		}			
+	}
+	public void setMeIfIAmLessThan(int n){
+		if (isUnassigned())
+			setValue(value);
+		else if (isInfinite())
+			return;
+		if (isUnassigned())
+			setValue(value);
+		else if (isInfinite())
+			return;
+		else if (!MesquiteInteger.isCombinable(value))
+			return;
+		if (value<n) {
+			value = n;
+		}			
+	}
+	
 	/*--------------------------------Arithmetics--------------------------*/
 	/** Adds to current value.  Considers infinite, unassigned etc. */
 	public void add(int toAdd) {

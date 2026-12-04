@@ -65,6 +65,20 @@ public class StringArray implements StringLister, Listable, Nameable {
 		return true;
 	}
 	/*...........................................................*/
+	public static String[] resetArrayAtLeast(String[] array, int newNum) {
+	if (array == null || array.length<newNum)
+		return new String[newNum];
+		allBlank(array);
+		return array;
+	}
+	/*...........................................................*/
+	public static String[] resetArrayToSize(String[] array, int newNum) {
+	if (array == null || array.length!=newNum)
+		return new String[newNum];
+		allBlank(array);
+		return array;
+	}
+	/*...........................................................*/
 	public static void sort(String[] array){
 		if (array==null || array.length<=1)
 			return;
