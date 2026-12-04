@@ -191,27 +191,7 @@ public class ColorByAA extends DataWindowAssistantID implements CellColorer, Cel
 			return null;
 		if (data == null)
 			return null;
-		else if (!data.isCoding(ic)) {
-			Color color = data.getColorOfStates(ic, it);
-			//return color;
-			return ColorDistribution.brighter(color, 0.6);
-		}
-		else {
-			long s = data.getAminoAcid(ic,it,true);
-			if (!CategoricalState.isImpossible(s)) {
-				Color color;
-				 if (emphasizeDegeneracy.getValue()) {
-					 color = ProteinData.getAminoAcidColor(s, Color.white);
-					 color = ((DNAData)data).alterColorToDeemphasizeDegeneracy(ic,s,color);
-				 } else
-					 color = ProteinData.getAminoAcidColor(s, ProteinData.multistateColor);
-				return color;
-			}
-			else {
-				return data.getColorOfStates(ic, it);
-
-			}
-		}
+		return ((DNAData)data).getColorOfAminoAcid(ic, it, emphasizeDegeneracy.getValue());
 	}
 	public CompatibilityTest getCompatibilityTest(){
 		return new RequiresAnyDNAData();

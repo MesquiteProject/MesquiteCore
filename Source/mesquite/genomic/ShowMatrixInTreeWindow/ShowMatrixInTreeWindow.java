@@ -24,6 +24,7 @@ import java.awt.event.ItemEvent;
 import java.awt.event.ItemListener;
 
 import mesquite.categ.lib.CategoricalData;
+import mesquite.categ.lib.DNAData;
 import mesquite.categ.lib.MolecularData;
 import mesquite.lib.CommandChecker;
 import mesquite.lib.Commandable;
@@ -101,6 +102,7 @@ public class ShowMatrixInTreeWindow extends TreeWindowAssistantI implements Item
 	boolean showControlIcon = true;
 	boolean useTraceColors = true;
 	int fieldWidth = 0;
+	boolean colorAsAminoAcids = false;
 	// ******************
 
 	/* ................................................................................................................. */
@@ -582,8 +584,7 @@ class ShowMatrixLinkedExtra extends TreeDisplayExtra implements TreeDisplayBkgdE
 	}
 
 	Color getColorOfState(CharacterData data, int ic, int it){
-
-		if (data instanceof CategoricalData && !ownerModule.useTraceColors && !(data instanceof MolecularData)) {
+			if (data instanceof CategoricalData && !ownerModule.useTraceColors && !(data instanceof MolecularData)) {
 			return ((CategoricalData)data).getColorOfStatesUpperLimit(ic,it, 9);
 		} else
 			return data.getColorOfStates(ic, it);
@@ -591,7 +592,11 @@ class ShowMatrixLinkedExtra extends TreeDisplayExtra implements TreeDisplayBkgdE
 	void drawStateRectangle(Graphics g, double x, double y, double taxonSpace, CharacterData data, int ic, int it){
 
 		if (data instanceof MolecularData){
-			g.setColor(data.getColorOfStates(ic, it));  
+			if (data instanceof DNAData && ownerModule.colorAsAminoAcids) {
+				g.setColor(((DNAData)data).getColorOfAminoAcid(ic, it, false));
+			}
+			else
+				g.setColor(data.getColorOfStates(ic, it));  
 			if (treeDisplay.isRight() || treeDisplay.isLeft())
 				GraphicsUtil.fillRect(g, x,y,spacingPerCharacter(),  taxonSpace);
 			else if (treeDisplay.isUp() || treeDisplay.isDown()) 

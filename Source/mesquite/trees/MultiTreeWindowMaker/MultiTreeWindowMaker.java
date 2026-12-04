@@ -1162,6 +1162,7 @@ class MTWExtra extends TreeDisplayExtra implements Commandable, TreeDisplayExtra
 					popup.addItem("Mark Tips and Linked Sequences Outside of Clade", module, new MesquiteCommand("markLinkedSequencesClade", this), Integer.toString(branch) +" true false");
 					popup.addItem("Unmark Tips and Linked Sequences In Clade", module, new MesquiteCommand("markLinkedSequencesClade", this), Integer.toString(branch)+ " false true");
 					popup.addItem("Unmark Tips and Linked Sequences Outside of Clade", module, new MesquiteCommand("markLinkedSequencesClade", this), Integer.toString(branch) +" false false");
+					popup.addItem("-", (MesquiteCommand)null, null);
 					popup.addItem("Delete Linked Sequences In Clade", module, new MesquiteCommand("deleteLinkedSequencesClade", this), Integer.toString(branch)+ " true");
 					popup.addItem("Delete Linked Sequences Outside of Clade", module, new MesquiteCommand("deleteLinkedSequencesClade", this), Integer.toString(branch) +" false");
 				}			
@@ -1179,6 +1180,7 @@ class MTWExtra extends TreeDisplayExtra implements Commandable, TreeDisplayExtra
 					popup.addItem("Show Linked Sequence", module, new MesquiteCommand("showLinkedSequence", this), Integer.toString(taxon));
 					popup.addItem("Mark Tip and Linked Sequence", module, new MesquiteCommand("markLinkedSequence", this), Integer.toString(taxon));
 					popup.addItem("Unmark Tip and Linked Sequence", module, new MesquiteCommand("unmarkLinkedSequence", this), Integer.toString(taxon));
+					popup.addItem("-", (MesquiteCommand)null, null);
 					popup.addItem("Delete Linked Sequence", module, new MesquiteCommand("deleteLinkedSequence", this), Integer.toString(taxon));
 
 				}			
@@ -1425,10 +1427,12 @@ class MTWExtra extends TreeDisplayExtra implements Commandable, TreeDisplayExtra
 				CharacterData data = myTree.findLinkedMatrix(module.getProject());
 				if (data != null){
 					if (originalTree != null){
-						if (inside)
+						if (inside) {
 							deleteDataInClade(originalTree, branch, data);
-						else
+						}
+						else {
 							deleteDataOutsideClade(originalTree, myTree.getRoot(), branch, data);
+						}
 						data.notifyListeners(this, new Notification(MesquiteListener.DATA_CHANGED));
 					}
 				}
