@@ -220,7 +220,15 @@ public class XMLUtil {
 
 	/*.................................................................................................................*/
 	public static void readXMLPreferences(MesquiteModule module, XMLPreferencesProcessor xmlPrefProcessor, String contents) {
-		Element root = getRootXMLElementFromString("mesquite",contents);
+		if (StringUtil.blank(contents))
+			return;
+		Element root = null;
+		try {
+			 root = getRootXMLElementFromString("mesquite",contents);
+		}
+		catch (Exception e){
+			return;
+		}
 		if (root==null)
 			return;
 		Element element = root.element(module.getXMLModuleName());
