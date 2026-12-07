@@ -28,6 +28,9 @@ public abstract class CharMatricesListUtilityPrimary extends CharMatricesListUti
  	public String getDutyName() {
  		return "Character matrices list utility (Primary)";
    	 }
+   	public String[] getDefaultModule() {
+   		return new String[] { "#AlterMatrixAsUtility", "#ParallelAlterMatrixAsUtility", "#CharMatricesListConcatenate", "#CharMatricesListDeconcatenate", "#CharMatricesListDuplicate", "#CharMatricesListExport"};
+   	}
 
 }
 

@@ -85,8 +85,11 @@ public class FileElement extends AssociableWithSpecs implements Identifiable, Li
 		if (MesquiteTrunk.checkMemory)
 			countCreated();
 		idNumber = FileElement.totalCreated;
-		while (!MesquiteLong.isCombinable(assignedIDNumber))
+		while (!MesquiteLong.isCombinable(assignedIDNumber)){
+			if (randomNumberGenerator == null)
+				randomNumberGenerator = new Random(System.currentTimeMillis());
 			assignedIDNumber = Math.abs(randomNumberGenerator.nextLong());
+		}
 		assignedIDString = Long.toString(assignedIDNumber);
 		if (file != null)
 			assignedIDString += "." + file.getID();

@@ -4365,7 +4365,6 @@ class MatrixTable extends mesquite.lib.table.CMTable implements MesquiteDroppedF
 		return cellColorer;
 	}
 	
-	NameReference markedNR = NameReference.getNameReference("marked");
 	public synchronized void drawMatrixCell(Graphics g, int x, int y, int w, int h, int column, int row, boolean selected, boolean writeStates, boolean leaveEdges) {
 		if (data == null)
 			return;
@@ -4447,11 +4446,11 @@ class MatrixTable extends mesquite.lib.table.CMTable implements MesquiteDroppedF
 		if (showStrikeMarked.getValue()){
 			Associable tInfo = data.getTaxaInfo(false);
 			if (tInfo!= null){
-				Bits bits = tInfo.getAssociatedBits(markedNR);
+				Bits bits = tInfo.getAssociatedBits(Associable.markedNR);
 				if (bits != null && bits.isBitOn(row)) {
 					Color cc = g.getColor();
 					g.setColor(Color.white);
-					g.drawLine(x + 1, y + (h/2), x+w-2, y + (h/2));
+					GraphicsUtil.drawLine(g, x + 1, y + (h/2), x+w-2, y + (h/2), 1.7F);
 					g.setColor(cc);
 				}
 			}
