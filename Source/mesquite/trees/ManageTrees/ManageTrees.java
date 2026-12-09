@@ -15,7 +15,7 @@ package mesquite.trees.ManageTrees;
 /*~~  */
 
 import java.awt.Checkbox;
-import java.awt.FileDialog;
+
 import java.awt.Label;
 import java.awt.TextField;
 import java.awt.event.ItemEvent;
@@ -23,7 +23,7 @@ import java.awt.event.ItemListener;
 import java.util.Date;
 import java.util.Enumeration;
 import java.util.Vector;
-
+import java.awt.FileDialog;
 import javax.swing.JLabel;
 
 import mesquite.lib.Attachable;
