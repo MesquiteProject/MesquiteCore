@@ -357,6 +357,19 @@ public class MesquiteProject extends Attachable implements Listable, MesquiteLis
 	}
 	/*.................................................................................................................*/
 	/** returns the Trees with given id number */
+	public TreeVector getTreesByUniqueID(String uniqueID) {
+		if (uniqueID == null)
+			return null;
+		//second look for match with .# file number
+		for (int i=0; i<treeVectors.size(); i++) {
+			TreeVector trees = (TreeVector)treeVectors.elementAt(i);
+			if (uniqueID.equals(trees.getUniqueID()))
+				return trees;
+		}
+		return null;
+	}
+	/*.................................................................................................................*/
+	/** returns the Trees with given id number */
 	public TreeVector getTreesByID(long id) {
 		//second look for match with .# file number
 		for (int i=0; i<getNumberOfFileElements(TreeVector.class); i++) {

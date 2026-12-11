@@ -136,7 +136,6 @@ public class BranchPropertiesAManager extends TreeDisplayAssistantI {
 			mi.inCurrentTree = tree.isPropertyAssociated(mi);
 	}
 	/*.................................................................................................................*/
-	NameReference selectedNRef = NameReference.getNameReference("selected");
 	private void addPropertiesToList(MesquiteTree tree){
 		if (tree == null)
 			return;
@@ -152,7 +151,7 @@ public class BranchPropertiesAManager extends TreeDisplayAssistantI {
 			return;
 		for (int i=0; i<properties.length; i++){
 			boolean toBeAdded = indexInList(properties[i])<0;
-			if (selectedNRef.equals(properties[i].getNameReference()) && properties[i].kind == Associable.BITS)
+			if (Associable.selectedNR.equals(properties[i].getNameReference()) && properties[i].kind == Associable.BITS)
 				toBeAdded = false;
 			if (toBeAdded){  
 				propertyList.addElement(properties[i], false);

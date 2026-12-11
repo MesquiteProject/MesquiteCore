@@ -1239,12 +1239,11 @@ class MTWExtra extends TreeDisplayExtra implements Commandable, TreeDisplayExtra
 			for (int d = tree.firstDaughterOfNode(node); tree.nodeExists(d); d = tree.nextSisterOfNode(d)) 
 				setSelectTipsOutsideClade(tree, d, targetNode, taxa,  select);
 	}
-	NameReference markedNR = NameReference.getNameReference("marked");
 	/*-----------------------------------------*/
 	public void markTipsInClade(MesquiteTree tree,  int node, Bits bits, boolean select) {
 		if (tree.nodeIsTerminal(node)){
 			bits.setBit(tree.taxonNumberOfNode(node), select);
-			tree.setAssociatedBit(markedNR, node, select);
+			tree.setAssociatedBit(Associable.markedNR, node, select);
 		}
 		for (int d = tree.firstDaughterOfNode(node); tree.nodeExists(d); d = tree.nextSisterOfNode(d)) 
 			markTipsInClade(tree, d, bits, select);
@@ -1253,7 +1252,7 @@ class MTWExtra extends TreeDisplayExtra implements Commandable, TreeDisplayExtra
 	public void markTipsOutsideClade(MesquiteTree tree,  int node, int targetNode, Bits bits, boolean select) {
 		if (tree.nodeIsTerminal(node)){
 			bits.setBit(tree.taxonNumberOfNode(node), select);
-			tree.setAssociatedBit(markedNR, node, select);
+			tree.setAssociatedBit(Associable.markedNR, node, select);
 		}
 		else if (node != targetNode)
 			for (int d = tree.firstDaughterOfNode(node); tree.nodeExists(d); d = tree.nextSisterOfNode(d)) 
@@ -1351,14 +1350,14 @@ class MTWExtra extends TreeDisplayExtra implements Commandable, TreeDisplayExtra
 				CharacterData data = myTree.findLinkedMatrix(module.getProject());
 				if (data != null){
 					Associable taxInfo = data.getTaxaInfo(true);
-					taxInfo.setAssociatedBit(markedNR, taxon, true);
+					taxInfo.setAssociatedBit(Associable.markedNR, taxon, true);
 					data.notifyListeners(this, new Notification(MesquiteListener.ASSOCIATED_CHANGED));
 				}
 				if (originalTree != null){
-					originalTree.setAssociatedBit(markedNR, originalTree.nodeOfTaxonNumber(taxon), true);
+					originalTree.setAssociatedBit(Associable.markedNR, originalTree.nodeOfTaxonNumber(taxon), true);
 					originalTree.notifyListeners(this, new Notification(MesquiteListener.ASSOCIATED_CHANGED));
 				}
-				myTree.setAssociatedBit(markedNR, myTree.nodeOfTaxonNumber(taxon), true);
+				myTree.setAssociatedBit(Associable.markedNR, myTree.nodeOfTaxonNumber(taxon), true);
 				treeDisplay.repaint();
 			}
 			return null;
@@ -1371,14 +1370,14 @@ class MTWExtra extends TreeDisplayExtra implements Commandable, TreeDisplayExtra
 				CharacterData data = myTree.findLinkedMatrix(module.getProject());
 				if (data != null){
 					Associable taxInfo = data.getTaxaInfo(true);
-					taxInfo.setAssociatedBit(markedNR, taxon, false);
+					taxInfo.setAssociatedBit(Associable.markedNR, taxon, false);
 					data.notifyListeners(this, new Notification(MesquiteListener.ASSOCIATED_CHANGED));
 				}
 				if (originalTree != null){
-					originalTree.setAssociatedBit(markedNR, originalTree.nodeOfTaxonNumber(taxon), false);
+					originalTree.setAssociatedBit(Associable.markedNR, originalTree.nodeOfTaxonNumber(taxon), false);
 					originalTree.notifyListeners(this, new Notification(MesquiteListener.ASSOCIATED_CHANGED));
 				}
-				myTree.setAssociatedBit(markedNR, myTree.nodeOfTaxonNumber(taxon), false);
+				myTree.setAssociatedBit(Associable.markedNR, myTree.nodeOfTaxonNumber(taxon), false);
 				treeDisplay.repaint();
 			}
 			return null;

@@ -206,11 +206,9 @@ public abstract class CharacterData extends FileElement implements MesquiteListe
 	public static long totalCreated = 0;
 	public static long totalDisposed = 0;
 
-
 	public CharacterData(CharMatrixManager matrixManager, int numTaxa, int numChars, Taxa taxa){
 		super(numChars); // for Associable
-		NameReference sN = makeAssociatedBits("selected"); //this won't make new Bits if not needed, just return reference
-		selected = getAssociatedBits(sN);
+		selected = getAssociatedBits(selectedNR);
 		this.matrixManager = matrixManager;
 		this.numChars=numChars;
 		this.numTaxa = numTaxa;

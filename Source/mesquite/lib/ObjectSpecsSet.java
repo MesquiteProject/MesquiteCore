@@ -44,6 +44,14 @@ public abstract class ObjectSpecsSet  extends SpecsSet {
 			properties[index]=property;
 	}
 	/*.................................................................................................................*/
+	/** Sets all properties to default*/
+	public void setAllToDefault() {
+		setDirty(true);
+		for (int i=0; i<numParts; i++) {
+			properties[i] = defaultProperty;
+		}
+	}
+	/*.................................................................................................................*/
 	/** Sets the value for part "part" to be the same as that at part "otherPart" in the incoming specsSet*/
 	public void equalizeSpecs(SpecsSet other, int otherPart, int part){
 		if (other instanceof ObjectSpecsSet){

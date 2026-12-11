@@ -739,11 +739,11 @@ public class ProcessDataFiles extends GeneralFileMakerMultiple implements Action
 	}
 	/*.................................................................................................................*/
 	public String getName() {
-		return "Pipeline-Process Data Files (Multi-Taxon)";
+		return "Pipeline-Process Multi-Taxon Data Files";
 	}
 	/*.................................................................................................................*/
 	public String getNameForMenuItem() {
-		return "Pipeline-Process Data Files (Multi-Taxon)...";
+		return "Pipeline-Process Multi-Taxon Data Files...";
 	}
 	/*.................................................................................................................*/
 	public boolean showCitation() {

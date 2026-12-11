@@ -25,9 +25,6 @@ public abstract class CharMatricesListProcessorUtility extends CharMatricesListU
  	public String getNameForProcessorList() {
  		return getName();
    	}
-   	public String[] getDefaultModule() {
-   		return new String[] { "#AlterMatrixAsUtility", "#ParallelAlterMatrixAsUtility", "#CharMatricesListConcatenate", "#CharMatricesListDeoncatenate", "#CharMatricesListDuplicate", "#CharMatricesListExport"};
-   	}
 
 }
 
