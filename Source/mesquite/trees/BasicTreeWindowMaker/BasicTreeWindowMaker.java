@@ -14,6 +14,7 @@ GNU Lesser General Public License.  (http://www.gnu.org/copyleft/lesser.html)
 package mesquite.trees.BasicTreeWindowMaker;
 
 import java.awt.Adjustable;
+
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
@@ -94,6 +95,8 @@ import mesquite.lib.StringArray;
 import mesquite.lib.StringUtil;
 import mesquite.lib.XMLPreferencesProcessor;
 import mesquite.lib.XMLUtil;
+import mesquite.lib.characters.CharacterData;
+import mesquite.lib.characters.ShowLinkedMatrixMachine;
 import mesquite.lib.duties.AnalyticalDrawTree;
 import mesquite.lib.duties.BranchLengthsAlterer;
 import mesquite.lib.duties.DrawNamesTreeDisplay;
@@ -785,6 +788,48 @@ public class BasicTreeWindowMaker extends TreeWindowMaker implements Commandable
 				}
 			}
 		}
+		// ===================== Matrix Connections submenu ====================
+		else if (checker.compare(this.getClass(), "Queries options for Show Matrix beside Tree", null, commandName, "querySMBTOptions")) {
+			MesquiteModule sotitw = findEmployeeWithName("#ShowMatrixInTreeWindow");
+			if (sotitw != null) sotitw.doCommand("queryOptions", null, CommandChecker.defaultChecker);
+		}
+		else if (checker.compare(this.getClass(), "Queries options for Show Linked Matrix beside Tree", null, commandName, "querySLMOptions")) {
+			MesquiteModule sotitw = findEmployeeWithName("#ShowMatrixInTreeWindow");
+			if (sotitw != null) sotitw.doCommand("queryLinkedOptions", null, CommandChecker.defaultChecker);
+		}
+		else if (checker.compare(this.getClass(), "Shows linked matrix", "[3=beside, 1=tile, 0=separate, 2 = popped, -1 = turn off]", commandName, "showLinkedMatrix")) {
+			int where = MesquiteInteger.fromString(arguments);
+			/*if (where == 3){
+				MesquiteModule sotitw = findEmployeeWithName("#ShowMatrixInTreeWindow");
+				if (sotitw != null) sotitw.doCommand("showLinkedMatrix", arguments, CommandChecker.defaultChecker);
+			}
+			else {*/
+			basicTreeWindow.showLinkedMatrix(where, true);
+			//}
+		}
+		else if (checker.compare(this.getClass(), "Toggle slash through tips with Strikeout", null, commandName, "toggleLinkedStrikeout")) {
+			MesquiteModule mb = findEmployeeWithName("#ShowLinkedMarksAbsences");
+			if (mb != null){
+				MesquiteBoolean show = (MesquiteBoolean)mb.doCommand("showLinkedStrikeout", null, CommandChecker.defaultChecker);
+				basicTreeWindow.showLinkedStrikeout.setValue(show);
+			}
+		}
+		else if (checker.compare(this.getClass(), "Toggle null symbol if not sequence in linked matrix", null, commandName, "toggleLinkedNull")) {
+			MesquiteModule mb = findEmployeeWithName("#ShowLinkedMarksAbsences");
+			if (mb != null) {
+				MesquiteBoolean show = (MesquiteBoolean)mb.doCommand("showAbsentLinked", null, CommandChecker.defaultChecker);
+				basicTreeWindow.showLinkedNull.setValue(show);
+			}
+		}
+		else if (checker.compare(this.getClass(), "Toggle icon for linked matrix", null, commandName, "toggleLinkedIcon")) {
+			MesquiteModule sotitw = findEmployeeWithName("#ShowMatrixInTreeWindow");
+			if (sotitw != null) {
+				MesquiteBoolean show = (MesquiteBoolean)sotitw.doCommand("toggleControlIcon", null, CommandChecker.defaultChecker);
+				basicTreeWindow.showLinkedIcon.setValue(show);
+			}
+		}
+		// =====================================================================*/
+
 		else
 			return super.doCommand(commandName, arguments, checker);
 		return null;
@@ -1279,6 +1324,11 @@ class BasicTreeWindow extends MesquiteWindow implements Fittable, MesquiteListen
 	boolean treeInfoPanelEverShown = false;
 	MesquiteSubmenuSpec drawSizeSubmenu;
 	MesquiteMenuItemSpec pTLTmis;
+	ShowLinkedMatrixMachine showLinkedMatrixMachine;
+	MesquiteBoolean showLinkedStrikeout = new MesquiteBoolean(true);
+	MesquiteBoolean showLinkedNull = new MesquiteBoolean(true);
+	MesquiteBoolean showLinkedIcon = new MesquiteBoolean(true);
+
 	/*
 	 * When lockStoredTrees is true (MacClade mode), editing a stored tree causes the tree to be treated as unsaved, and for the new tree to be saved, Store Tree or Replace Stored Tree must be called. When false, editing a stored tree changes the original in storage.
 	 */
@@ -1472,8 +1522,40 @@ class BasicTreeWindow extends MesquiteWindow implements Fittable, MesquiteListen
 		 */
 		//ownerModule.addMenuItem("Cut Selected Taxa", ownerModule.makeCommand("cutSelectedTaxa", this));
 		ownerModule.addMenuSeparator();
+
+
+		// ===================== Matrix Connections submenu ====================
+		showLinkedMatrixMachine = new ShowLinkedMatrixMachine(ownerModule);
+
+		MesquiteSubmenuSpec matrixConnectionsSM = ownerModule.addSubmenu(null, "Matrix Connections");
+		ownerModule.addItemToSubmenu(null, matrixConnectionsSM, "Linked Matrix:", null);
+		ownerModule.addItemToSubmenu(null, matrixConnectionsSM, "— Show Beside Tree (not editable)", new MesquiteCommand("showLinkedMatrix", "3", ownerModule));
+		ownerModule.addItemToSubmenu(null, matrixConnectionsSM, "— Show in Separate Tile", new MesquiteCommand("showLinkedMatrix", "1", ownerModule)); //1 in machine
+		ownerModule.addItemToSubmenu(null, matrixConnectionsSM, "— Show in Separate Window", new MesquiteCommand("showLinkedMatrix", "0", ownerModule)); //0 in machine
+		ownerModule.addItemToSubmenu(null, matrixConnectionsSM, "— Show in Popped-Out Window", new MesquiteCommand("showLinkedMatrix", "2", ownerModule)); //2 in machine
+		ownerModule.addItemToSubmenu(null, matrixConnectionsSM, "Display Options for Matrix Beside Tree...", new MesquiteCommand("querySLMOptions", ownerModule));
+		ownerModule.addItemToSubmenu(null, matrixConnectionsSM, "Hide Linked Matrix", new MesquiteCommand("showLinkedMatrix", "-1", ownerModule));
+		ownerModule.addItemToSubmenu(null, matrixConnectionsSM, "-", null);
+		ownerModule.addCheckMenuItemToSubmenu(null, matrixConnectionsSM, "Show \"\\\\\" if Tips or Linked Sequence Marked with Strikeout", new MesquiteCommand("toggleLinkedStrikeout", ownerModule), showLinkedStrikeout);
+		ownerModule.addCheckMenuItemToSubmenu(null, matrixConnectionsSM, "Show \"∅\" if No Sequence in Linked Matrix", new MesquiteCommand("toggleLinkedNull", ownerModule),showLinkedNull);
+		ownerModule.addCheckMenuItemToSubmenu(null, matrixConnectionsSM, "Show Icon that indicates whether a matrix is linked", new MesquiteCommand("toggleLinkedIcon", ownerModule), showLinkedIcon);
+		ownerModule.addItemToSubmenu(null, matrixConnectionsSM, "-", null);
+		ownerModule.addItemToSubmenu(null, matrixConnectionsSM, "Show Any Matrix beside Tree...", new MesquiteCommand("querySMBTOptions", ownerModule));
+		ownerModule.addMenuSeparator();
+		/*Submenu version
+		 * 		MesquiteSubmenuSpec linkedMatrixSM = ownerModule.addSubmenu(matrixConnectionsSM, "Linked Matrix");
+		ownerModule.addItemToSubmenu(matrixConnectionsSM, linkedMatrixSM, "Show Beside Tree (not editable)", new MesquiteCommand("showLinkedMatrix", "0", ownerModule));
+		ownerModule.addItemToSubmenu(matrixConnectionsSM, linkedMatrixSM, "*Separate Tile", new MesquiteCommand("showLinkedMatrix", "1", ownerModule));
+		ownerModule.addItemToSubmenu(matrixConnectionsSM, linkedMatrixSM, "*Separate Window", new MesquiteCommand("showLinkedMatrix", "2", ownerModule));
+		ownerModule.addItemToSubmenu(matrixConnectionsSM, linkedMatrixSM, "*In Popped Out Window", new MesquiteCommand("showLinkedMatrix", "3", ownerModule));
+		ownerModule.addItemToSubmenu(matrixConnectionsSM, linkedMatrixSM, "-", null);
+		ownerModule.addItemToSubmenu(matrixConnectionsSM, linkedMatrixSM, "Display Options...", new MesquiteCommand("querySLMOptions", ownerModule));
+		ownerModule.addItemToSubmenu(matrixConnectionsSM, linkedMatrixSM, "Hide Linked Matrix", new MesquiteCommand("showLinkedMatrix", "-1", ownerModule));
+		 */
+		// =====================================================================
 		ownerModule.addModuleMenuItems(null, ownerModule.makeCommand("newWindowAssistant", this), TreeWindowAssistantN.class);
 		ownerModule.addModuleMenuItems(null, ownerModule.makeCommand("newAssistant", this), TreeDisplayAssistantD.class);
+
 		ownerModule.addMenuSeparator();
 
 		MesquiteSubmenuSpec mBringToFrontAsst = ownerModule.addSubmenu(null, "Bring To Front");
@@ -1612,10 +1694,12 @@ class BasicTreeWindow extends MesquiteWindow implements Fittable, MesquiteListen
 		baseExplanation.setValue("This is a tree window.  In it you can view trees from various tree sources, edit trees, and store trees.");
 		setExplanation(baseExplanation, true);
 		resetTitle();
+		resetMatrixConnectionBooleans();
+
 		// initiating = false;
 
 	}
-
+	
 	public void requestFocus(){
 		//	super.requestFocus();
 		if (treeDisplay!=null)
@@ -1645,7 +1729,21 @@ class BasicTreeWindow extends MesquiteWindow implements Fittable, MesquiteListen
 		}
 		storeTreeMenuItem.setEnabled(!treeSourceLocked());
 	}
-
+	/* ................................................................................................................. */
+	void resetMatrixConnectionBooleans(){
+		MesquiteModule sLMA = ownerModule.findEmployeeWithName("#ShowLinkedMarksAbsences");
+		if (sLMA != null){
+			MesquiteBoolean show = (MesquiteBoolean)sLMA.doCommand("getShowLinkedStrikeout", null, CommandChecker.defaultChecker);
+			showLinkedStrikeout.setValue(show);
+			show = (MesquiteBoolean)sLMA.doCommand("getShowAbsentLinked", null, CommandChecker.defaultChecker);
+			showLinkedNull.setValue(show);
+		}
+		MesquiteModule sMITW = ownerModule.findEmployeeWithName("#ShowMatrixInTreeWindow");
+		if (sMITW != null){
+			MesquiteBoolean show = (MesquiteBoolean)sMITW.doCommand("getShowControlIcon", null, CommandChecker.defaultChecker);
+			showLinkedIcon.setValue(show);
+		}
+	}
 	/* ................................................................................................................. */
 	public void processSingleXMLPreference(String tag, String content) {
 		if ("toggleRerootLadderize".equalsIgnoreCase(tag))
@@ -1691,6 +1789,49 @@ class BasicTreeWindow extends MesquiteWindow implements Fittable, MesquiteListen
 		setTreeInfoPanel(false);
 	}
 
+	/* ................................................................................................................. */
+	int linkedMatrixShown = -1;
+	void showLinkedMatrix(int where, boolean commandRequest){ //record where, turn off previous, etc.
+		if (tree == null){
+			return;
+		}
+		if (where <0){
+			if (linkedMatrixShown>=0){
+				if (linkedMatrixShown<3)
+					showLinkedMatrixMachine.hideMatrix();
+				else {
+					MesquiteModule sotitw = ownerModule.findEmployeeWithName("#ShowMatrixInTreeWindow");
+					if (sotitw != null) sotitw.doCommand("showLinkedMatrix", "-1", CommandChecker.defaultChecker);
+				}
+			}
+			return;
+		}
+		if (where == 3){
+			if (linkedMatrixShown != where && linkedMatrixShown >=0)
+				showLinkedMatrixMachine.hideMatrix();
+			linkedMatrixShown = 3;
+			MesquiteModule sotitw = ownerModule.findEmployeeWithName("#ShowMatrixInTreeWindow");
+			if (sotitw != null) sotitw.doCommand("showLinkedMatrix", "0", CommandChecker.defaultChecker);
+			return;
+		}
+		CharacterData data = tree.findLinkedMatrix(ownerModule.getProject());
+		if (data == null){
+			if (commandRequest)
+				ownerModule.discreetAlert("There is no matrix linked to the tree. A matrix is linked to the tree if they share the same name, or if Mesquite embedded the link when it coordinated the tree's inference.");
+			return;
+		}
+		if (linkedMatrixShown != where && linkedMatrixShown >=0){
+			if (linkedMatrixShown<3)
+				showLinkedMatrixMachine.hideMatrix();
+			else {
+				MesquiteModule sotitw = ownerModule.findEmployeeWithName("#ShowMatrixInTreeWindow");
+				if (sotitw != null) sotitw.doCommand("showLinkedMatrix", "-1", CommandChecker.defaultChecker);
+			}
+		}
+
+		linkedMatrixShown = where;
+		showLinkedMatrixMachine.showMatrix(data, where);
+	}
 	/* ................................................................................................................. */
 	public String searchData(String s, MesquiteString commandResult) {
 		if (StringUtil.blank(s) || taxa == null)
@@ -2131,6 +2272,7 @@ class BasicTreeWindow extends MesquiteWindow implements Fittable, MesquiteListen
 		sizeDisplay();
 		if (tree != null)
 			setTreeName(tree);
+		resetMatrixConnectionBooleans();
 	}
 	/* ................................................................................................................. */
 	int countSizes = 0;
@@ -3892,7 +4034,7 @@ class BasicTreeWindow extends MesquiteWindow implements Fittable, MesquiteListen
 		treeAnnotationShown = true;
 		resetBaseExplanation();
 		checkPanelPositionsLegal();
-
+		showLinkedMatrix(linkedMatrixShown, false);
 		return t;
 	}
 

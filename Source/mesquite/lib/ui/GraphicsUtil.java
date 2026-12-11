@@ -85,8 +85,10 @@ public class GraphicsUtil {
 	/*_________________________________________________*/
 	public static void drawLine(Graphics2D g2, double fromX, double fromY, double toX, double toY) {
 		Line2D line = new Line2D.Double(fromX, fromY, toX, toY);
+		RenderingHints rh = g2.getRenderingHints();
 		g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 		g2.draw(line);
+		g2.setRenderingHints(rh);
 	}
 	/*_________________________________________________*/
 	public static void drawLine(Graphics g, double fromX, double fromY, double toX, double toY) {
@@ -112,8 +114,10 @@ public class GraphicsUtil {
 	/*_________________________________________________*/
 	public static void fillRoundRect(Graphics2D g2, double x, double y, double width, double height, double arcWidth,double arcHeight) {
 		RoundRectangle2D rect = new RoundRectangle2D.Double(x,y,width,height,arcWidth, arcHeight);
+		RenderingHints rh = g2.getRenderingHints();
 		g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 		g2.fill(rect);
+		g2.setRenderingHints(rh);
 	}
 	/*_________________________________________________*/
 	public static void fillRoundRect(Graphics g, double x, double y, double width, double height,double arcWidth,double arcHeight) {
@@ -139,8 +143,10 @@ public class GraphicsUtil {
 	/*_________________________________________________*/
 	public static void fillRect(Graphics2D g2, double x, double y, double width, double height) {
 		Rectangle2D rect = new Rectangle2D.Double(x,y,width,height);
+		RenderingHints rh = g2.getRenderingHints();
 		g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 		g2.fill(rect);
+		g2.setRenderingHints(rh);
 	}
 	/*_________________________________________________*/
 	public static void fillRect(Graphics g, double x, double y, double width, double height) {
@@ -153,6 +159,7 @@ public class GraphicsUtil {
 	}
 	/*_________________________________________________*/
 	public static void fillPolygon(Graphics2D g2, double[] x, double [] y, int fillPolyMode) {
+		RenderingHints rh = g2.getRenderingHints();
 		Composite composite = ColorDistribution.getComposite(g2);
 		setTransparentGraphics(g2, fillPolyMode);
 
@@ -163,6 +170,7 @@ public class GraphicsUtil {
 		g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 		g2.fill(poly);
 		ColorDistribution.setComposite(g2, composite);		
+		g2.setRenderingHints(rh);
 	}
 	/*_________________________________________________*/
 	public static void fillPolygon(Graphics g, double[] x, double[] y, int fillPolyMode) {
@@ -186,6 +194,7 @@ public class GraphicsUtil {
 	}
 	/*_________________________________________________*/
 	public static void drawPolygon(Graphics2D g2, double[] x, double [] y, double thickness) {
+		RenderingHints rh = g2.getRenderingHints();
 		Path2D.Double poly = new Path2D.Double();
 		poly.moveTo(x[0],y[0]);
 		for (int i=1; i<x.length; i++) 
@@ -196,6 +205,7 @@ public class GraphicsUtil {
 		g2.setStroke(new RoundJoinStroke((float)thickness));
 		g2.draw(poly);
 		g2.setStroke(stroke);
+		g2.setRenderingHints(rh);
 	}
 	/*_________________________________________________*/
 	public static void drawPolygon(Graphics g, double[] x, double[] y, double thickness) {
@@ -241,9 +251,11 @@ public class GraphicsUtil {
 	}
 	/*_________________________________________________*/
 	public static void fillOval(Graphics2D g2, double x, double y, double width, double height) {
+		RenderingHints rh = g2.getRenderingHints();
 		Ellipse2D oval = new Ellipse2D.Double(x,y,width,height);
 		g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 		g2.fill(oval);
+		g2.setRenderingHints(rh);
 	}
 	/*_________________________________________________*/
 	public static void fillOval(Graphics g, double x, double y, double width, double height) {
@@ -256,9 +268,11 @@ public class GraphicsUtil {
 	}
 	/*_________________________________________________*/
 	public static void fillArc(Graphics2D g2, double x, double y, double width, double height, double startingAngle, double angleExtent) {
+		RenderingHints rh = g2.getRenderingHints();
 		Arc2D arc = new Arc2D.Double(x,y,width,height,startingAngle,  angleExtent, Arc2D.PIE);
 		g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 		g2.fill(arc);
+		g2.setRenderingHints(rh);
 	}
 	/*_________________________________________________*/
 	public static void fillArc(Graphics g, double x, double y, double width, double height, double startingAngle, double angleExtent) {
@@ -269,12 +283,15 @@ public class GraphicsUtil {
 	}
 	/*_________________________________________________*/
 	public static void drawArc(Graphics2D g2, double x, double y, double width, double height, double startingAngle, double angleExtent) {
+		RenderingHints rh = g2.getRenderingHints();
 		Arc2D arc = new Arc2D.Double(x,y,width,height,startingAngle,  angleExtent, Arc2D.OPEN);
 		g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 		g2.draw(arc);
+		g2.setRenderingHints(rh);
 	}
 	/*_________________________________________________*/
 	public static void drawArc(Graphics2D g2, double x, double y, double width, double height, double startingAngle, double angleExtent, float thickness) {
+		RenderingHints rh = g2.getRenderingHints();
 		Arc2D arc = new Arc2D.Double(x,y,width,height,startingAngle,  angleExtent, Arc2D.OPEN);
 		BasicStroke wideStroke = new BasicStroke(thickness);
 
@@ -283,6 +300,7 @@ public class GraphicsUtil {
 		g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 		g2.draw(arc);
 		g2.setStroke(oldStroke);
+		g2.setRenderingHints(rh);
 	}
 	/*_________________________________________________*/
 	public static void drawArc(Graphics g, double x, double y, double width, double height, double startingAngle, double angleExtent) {
@@ -321,8 +339,10 @@ public class GraphicsUtil {
 		if (!(g instanceof Graphics2D))
 			return;
 		Graphics2D g2 = (Graphics2D)g;
+		RenderingHints rh = g2.getRenderingHints();
 		g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 		g2.fill(shape);
+		g2.setRenderingHints(rh);
 	}
 	/*_________________________________________________*/
 	public static void draw(Graphics g, Shape shape) {
@@ -333,11 +353,13 @@ public class GraphicsUtil {
 		if (!(g instanceof Graphics2D))
 			return;
 		Graphics2D g2 = (Graphics2D)g;
+		RenderingHints rh = g2.getRenderingHints();
 		g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 		if (strokeWidth>=0)
 			g2.setStroke(new BasicStroke(strokeWidth));
 		g2.draw(shape);
 		g2.setStroke(new BasicStroke(1));
+		g2.setRenderingHints(rh);
 	}
 
 	/*_________________________________________________*/
@@ -554,6 +576,7 @@ public class GraphicsUtil {
 	public static void drawXORLine (Graphics g, int xFrom, int yFrom, int xTo, int yTo, int thickness, Color color) {
 		try {
 			Graphics2D g2 = (Graphics2D)g;
+			RenderingHints rh = g2.getRenderingHints();
 			if (permitXORMode(g))
 				g2.setXORMode(Color.white);
 			g2.setColor(color); 
@@ -566,6 +589,7 @@ public class GraphicsUtil {
 			g2.setStroke(st);
 			if (permitXORMode(g))
 				g2.setPaintMode();
+			g2.setRenderingHints(rh);
 
 
 		}
@@ -579,6 +603,7 @@ public class GraphicsUtil {
 		try {
 			if (permitXORMode(g)){
 				Graphics2D g2 = (Graphics2D)g;
+				RenderingHints rh = g2.getRenderingHints();
 				g2.setXORMode(Color.white);
 				g2.setColor(color); 
 
@@ -588,7 +613,8 @@ public class GraphicsUtil {
 				g2.drawLine(xFrom,yFrom,xTo,yTo);
 				g2.setStroke(st);
 				g2.setPaintMode();
-			}
+				g2.setRenderingHints(rh);
+		}
 			else {
 				Shape oldClip = g.getClip();
 				Polygon poly = new Polygon();
@@ -858,6 +884,15 @@ public class GraphicsUtil {
 		g.setColor(oldColor);
 		ColorDistribution.setComposite(g, composite);		
 	}
+	public static void drawTransparentOval (Graphics g, double x, double y, double w, double h, Color color, float strokeWidth, AlphaComposite tComposite) {
+		Composite composite = ColorDistribution.getComposite(g);
+		 ColorDistribution.setComposite(g, tComposite);	
+		Color oldColor = g.getColor();
+		g.setColor(color);
+		drawOval(g, x, y, w, h, strokeWidth);
+		g.setColor(oldColor);
+		ColorDistribution.setComposite(g, composite);		
+	}
 	public static void fillFadingOval (Graphics g, double x, double y, double w, double h, Color color) {
 		Composite composite = ColorDistribution.getComposite(g);
 		Color oldColor = g.getColor();
@@ -1046,10 +1081,12 @@ public class GraphicsUtil {
 	public static void drawOval(Graphics g, int x, int y, int w, int h){
 		try {
 			Graphics2D g2 = (Graphics2D)g;
+			RenderingHints rh = g2.getRenderingHints();
 			Stroke st = g2.getStroke();
 			g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 			g2.drawOval(x,y,w,h); 
 			g2.setStroke(st);
+			g2.setRenderingHints(rh);
 		}
 		catch(NullPointerException e){
 			MesquiteMessage.warnProgrammer("npe in draw oval x " + x + " y " + y + " w " + w + " h " + h);
@@ -1059,6 +1096,7 @@ public class GraphicsUtil {
 	public static void drawOval(Graphics g, double x, double y, int w, int h, float strokeWidth){
 		try {
 			Graphics2D g2 = (Graphics2D)g;
+			RenderingHints rh = g2.getRenderingHints();
 			Stroke st = g2.getStroke();
 			if (strokeWidth>=0)
 				g2.setStroke(new BasicStroke(strokeWidth));
@@ -1066,6 +1104,7 @@ public class GraphicsUtil {
 			Ellipse2D oval = new Ellipse2D.Double(x,y,w,h);
 			g2.draw(oval); 
 			g2.setStroke(st);
+			g2.setRenderingHints(rh);
 		}
 		catch(NullPointerException e){
 			MesquiteMessage.warnProgrammer("npe in draw oval x " + x + " y " + y + " w " + w + " h " + h);
@@ -1075,6 +1114,7 @@ public class GraphicsUtil {
 	public static void drawOval(Graphics g, double x, double y, double w, double h, float strokeWidth){
 		try {
 			Graphics2D g2 = (Graphics2D)g;
+			RenderingHints rh = g2.getRenderingHints();
 			Stroke st = g2.getStroke();
 			if (strokeWidth>=0)
 				g2.setStroke(new BasicStroke(strokeWidth));
@@ -1082,6 +1122,7 @@ public class GraphicsUtil {
 			Ellipse2D oval = new Ellipse2D.Double(x,y,w,h);
 			g2.draw(oval); 
 			g2.setStroke(st);
+			g2.setRenderingHints(rh);
 		}
 		catch(NullPointerException e){
 			MesquiteMessage.warnProgrammer("npe in draw oval x " + x + " y " + y + " w " + w + " h " + h);
@@ -1092,10 +1133,12 @@ public class GraphicsUtil {
 		try {
 			Graphics2D g2 = (Graphics2D)g;
 			Stroke st = g2.getStroke();
+			RenderingHints rh = g2.getRenderingHints();
 			g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 			Ellipse2D oval = new Ellipse2D.Double(x,y,w,h);
 			g2.draw(oval); 
 			g2.setStroke(st);
+			g2.setRenderingHints(rh);
 		}
 		catch(NullPointerException e){
 			MesquiteMessage.warnProgrammer("npe in draw oval x " + x + " y " + y + " w " + w + " h " + h);
@@ -1106,6 +1149,7 @@ public class GraphicsUtil {
 		try {
 			Graphics2D g2 = (Graphics2D)g;
 			Stroke st = g2.getStroke();
+			RenderingHints rh = g2.getRenderingHints();
 			g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 			if (threeD){
 				Color c = g.getColor();
@@ -1125,6 +1169,7 @@ public class GraphicsUtil {
 			else
 				fillOval(g,x,y,w,h); 
 			g2.setStroke(st);
+			g2.setRenderingHints(rh);
 
 		}
 		catch(NullPointerException e){

@@ -21,6 +21,7 @@ import java.awt.Container;
 import java.awt.Dimension;
 import java.awt.FontMetrics;
 import java.awt.Graphics;
+import java.awt.Graphics2D;
 import java.awt.Shape;
 import java.awt.event.KeyEvent;
 import java.awt.event.KeyListener;
@@ -785,8 +786,8 @@ class BasicTreeDisplay extends TreeDisplay  implements KeyListener {
 		repaintRequests++;
 		if (repaintRequests>1000){
 			repaintRequests = 0;
-			MesquiteMessage.warnProgrammer("more than 1000 repaint requests in Tree Display");
-			MesquiteMessage.printStackTrace("more than 1000 repaint requests in Tree Display");
+			MesquiteMessage.errln("more than 1000 repaint requests in Tree Display");
+			MesquiteMessage.errStackTrace();
 		}
 		super.repaint();
 	}
@@ -800,8 +801,8 @@ class BasicTreeDisplay extends TreeDisplay  implements KeyListener {
 		repaintRequests++;
 		if (repaintRequests>1000){
 			repaintRequests = 0;
-			MesquiteMessage.warnProgrammer("more than 1000 repaint requests in Tree Display");
-			MesquiteMessage.printStackTrace("more than 1000 repaint requests in Tree Display");
+			MesquiteMessage.errln("more than 1000 repaint requests in Tree Display");
+			MesquiteMessage.errStackTrace();
 		}
 
 		super.repaint();

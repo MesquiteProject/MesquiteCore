@@ -495,6 +495,26 @@ public class Double2DArray implements Listable {
 	public void setName(String n){
 	nameS = n;
 	}
+	public static String toString(double[][] matrix, int i){
+		if (matrix == null)
+			return "Matrix null";
+		int numRows = numFullRows(matrix);
+		int numColumns = numFullColumns(matrix);
+		if (numRows==0 ||  numColumns==0)
+			return null;  
+		StringBuffer result = new StringBuffer(2*numRows*numColumns);
+		for (int j=0; j<numRows; j++) {
+			result.append('[');
+				if (!MesquiteDouble.isCombinable(matrix[i][j]))
+					MesquiteDouble.toString(matrix[i][j], result);
+				else
+					result.append(Double.toString(matrix[i][j]));
+				result.append(' ');
+			result.append(']');
+			result.append('\n');
+		}
+		return result.toString();
+	}
 	public static String toString(double[][] matrix){
 		if (matrix == null)
 			return "Matrix null";

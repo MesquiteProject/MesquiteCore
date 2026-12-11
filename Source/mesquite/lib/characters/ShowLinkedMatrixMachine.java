@@ -10,7 +10,7 @@ Mesquite's web site is http://mesquiteproject.org
 
 This source code and its compiled class files are free and modifiable under the terms of 
 GNU Lesser General Public License.  (http://www.gnu.org/copyleft/lesser.html)
-*/
+ */
 package mesquite.lib.characters; 
 
 import mesquite.charMatrices.BasicDataWindowCoord.BasicDataWindowCoord;
@@ -44,24 +44,24 @@ public class ShowLinkedMatrixMachine implements Commandable  {
 	public ShowLinkedMatrixMachine(MesquiteModule module){
 		this.module = module;
 	}
-	
-	public void addPopupChoices(MesquitePopup popup, MesquiteTree tree){
-			this.myTree = tree;
-			if (matrixWindowModule != null && !matrixWindowModule.isDoomed())
-				popup.addItem("Show Linked Matrix", module, new MesquiteCommand("showLinkedMatrix", this), "continue");
-			else {
-				MesquiteMenu whereWindowSubmenu = new MesquiteMenu("Show Linked Matrix");
-				MesquiteMenuItem mmi = new MesquiteMenuItem("In Window", module, new MesquiteCommand("showLinkedMatrix", this), "in");
-				whereWindowSubmenu.add(mmi);
-				mmi = new MesquiteMenuItem("In Separate Tile", module, new MesquiteCommand("showLinkedMatrix", this), "tile");
-				whereWindowSubmenu.add(mmi);
-				mmi = new MesquiteMenuItem("Popped Out as Separate Window", module, new MesquiteCommand("showLinkedMatrix", this), "poppedOut");
-				whereWindowSubmenu.add(mmi);
 
-				popup.add(whereWindowSubmenu);			
-			}
+	public void addPopupChoices(MesquitePopup popup, MesquiteTree tree){
+		this.myTree = tree;
+		if (matrixWindowModule != null && !matrixWindowModule.isDoomed())
+			popup.addItem("Show Linked Matrix", module, new MesquiteCommand("showLinkedMatrix", this), "continue");
+		else {
+			MesquiteMenu whereWindowSubmenu = new MesquiteMenu("Show Linked Matrix");
+			MesquiteMenuItem mmi = new MesquiteMenuItem("In Window", module, new MesquiteCommand("showLinkedMatrix", this), "in");
+			whereWindowSubmenu.add(mmi);
+			mmi = new MesquiteMenuItem("In Separate Tile", module, new MesquiteCommand("showLinkedMatrix", this), "tile");
+			whereWindowSubmenu.add(mmi);
+			mmi = new MesquiteMenuItem("Popped Out as Separate Window", module, new MesquiteCommand("showLinkedMatrix", this), "poppedOut");
+			whereWindowSubmenu.add(mmi);
+
+			popup.add(whereWindowSubmenu);			
 		}
-	
+	}
+
 	/*---------------------------------------------------------------*/
 	public void showMatrix(CharacterData data, int where) {
 		MesquiteModule bdwC = module.findNearestColleagueWithDuty(BasicDataWindowCoord.class);
@@ -70,6 +70,7 @@ public class ShowLinkedMatrixMachine implements Commandable  {
 		if (matrixWindowModule == null || matrixWindowModule.isDoomed()) {
 			MesquiteModule mb = (MesquiteModule)bdwC.doCommand("showExtraDataWindow", Integer.toString(imNext));
 			MesquiteWindow mw = mb.containerOfModule();
+			mw.doCommand("toggleBirdsEye","on", CommandChecker.defaultChecker);
 			if (where == 1)
 				mw.doCommand("toggleTileOutWindow","true", CommandChecker.defaultChecker);
 			else if (where == 2)
@@ -102,27 +103,36 @@ public class ShowLinkedMatrixMachine implements Commandable  {
 			matrixWindowModule = (DataWindowMaker)mb;		
 		}
 	}
-/*.................................................................................................................*/
-public Object doCommand(String commandName, String arguments, CommandChecker checker) {
-	if (checker.compare(this.getClass(), "Shows linked matrix", null, commandName, "showLinkedMatrix")) {
-		int where = 0;
-		if (arguments == null || arguments.equals("in"))
-			where = 0;
-		else if (arguments.equalsIgnoreCase("tile"))
-			where = 1;
-		else if (arguments.equalsIgnoreCase("poppedOut"))
-			where = 2;
+	/*---------------------------------------------------------------*/
+	public void hideMatrix() {
+		if (matrixWindowModule == null || matrixWindowModule.isDoomed()) {		}
+		else {
+			MesquiteWindow oldWindow = matrixWindowModule.containerOfModule();
+			oldWindow.doCommand("closeWindow","true", CommandChecker.defaultChecker);
+			matrixWindowModule = null;		
+		}
+	}
+	/*.................................................................................................................*/
+	public Object doCommand(String commandName, String arguments, CommandChecker checker) {
+		if (checker.compare(this.getClass(), "Shows linked matrix", null, commandName, "showLinkedMatrix")) {
+			int where = 0;
+			if (arguments == null || arguments.equals("in"))
+				where = 0;
+			else if (arguments.equalsIgnoreCase("tile"))
+				where = 1;
+			else if (arguments.equalsIgnoreCase("poppedOut"))
+				where = 2;
 
-		CharacterData data = myTree.findLinkedMatrix(module.getProject());
-		if (data == null)
-			module.logln("Sorry; no matrix linked to the tree has been found");
-		else
-			showMatrix(data, where);
+			CharacterData data = myTree.findLinkedMatrix(module.getProject());
+			if (data == null)
+				module.logln("Sorry; no matrix linked to the tree has been found");
+			else
+				showMatrix(data, where);
+			return null;
+		}
+
 		return null;
 	}
-	
-	return null;
-}
 }
 
 

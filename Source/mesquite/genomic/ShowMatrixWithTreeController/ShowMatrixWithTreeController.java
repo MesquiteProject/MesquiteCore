@@ -15,27 +15,32 @@ package mesquite.genomic.ShowMatrixWithTreeController;
 
 import mesquite.genomic.ShowMatrixInTreeWindow.ShowMatrixInTreeWindow;
 import mesquite.lib.CommandChecker;
+import mesquite.lib.MesquiteBoolean;
+import mesquite.lib.MesquiteCommand;
+import mesquite.lib.MesquiteInteger;
 import mesquite.lib.MesquiteModule;
 import mesquite.lib.MesquiteThread;
+import mesquite.lib.characters.CharacterData;
+import mesquite.lib.duties.TreeWindowAssistantI;
 import mesquite.lib.duties.TreeWindowAssistantN;
 import mesquite.lib.tree.Tree;
 
 /* ======================================================================== */
-public class ShowMatrixWithTreeController extends TreeWindowAssistantN  {
-
+public class ShowMatrixWithTreeController extends TreeWindowAssistantI  {
+/* @@@@@@@@@@@@@@@@@@@@@@@ */
+public boolean loadModule(){
+return false;
+}
+/* @@@@@@@@@@@@@@@@@@@@@@@ */
 	/*.................................................................................................................*/
 	public boolean startJob(String arguments, Object condition, boolean hiredByName) {
-		if (!MesquiteThread.isScripting()){
-			MesquiteModule sotitw = findNearestColleagueWithDuty(ShowMatrixInTreeWindow.class);
-			sotitw.doCommand("queryOptions", null, CommandChecker.defaultChecker);
-			iQuitMainThread();
-		}
+		//addMenuItem("Show Matrix in Tree Window...", new MesquiteCommand("querySMTWOptions", this));
 		return true;
 	}
 	
 	/*.................................................................................................................*/
 	public String getName() {
-		return "Show Matrix in Tree Window...";
+		return "Show Matrix with Tree controller";
 	}
 	
 	public boolean isPrerelease(){
@@ -46,6 +51,17 @@ public class ShowMatrixWithTreeController extends TreeWindowAssistantN  {
 	/** returns an explanation of what the module does.*/
 	public String getExplanation() {
 		return "Passes info to module that controls the display of a matrix with the tree." ;
+	}
+	
+	/*.................................................................................................................*/
+	public Object doCommand(String commandName, String arguments, CommandChecker checker) {
+		if (checker.compare(this.getClass(), "Queries options for Show Matrix beside Tree", null, commandName, "querySMBTOptions")) {
+			MesquiteModule sotitw = findNearestColleagueWithDuty(ShowMatrixInTreeWindow.class);
+			sotitw.doCommand("queryOptions", null, CommandChecker.defaultChecker);
+		}
+		else
+			return  super.doCommand(commandName, arguments, checker);
+		return null;
 	}
 	/*.................................................................................................................*/
 	/** returns the version number at which this module was first released.  If 0, then no version number is claimed.  If a POSITIVE integer

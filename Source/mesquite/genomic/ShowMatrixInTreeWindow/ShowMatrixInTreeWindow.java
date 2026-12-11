@@ -28,6 +28,7 @@ import mesquite.categ.lib.DNAData;
 import mesquite.categ.lib.MolecularData;
 import mesquite.lib.CommandChecker;
 import mesquite.lib.Commandable;
+import mesquite.lib.Debugg;
 import mesquite.lib.DoubleArray;
 import mesquite.lib.ListableVector;
 import mesquite.lib.MesquiteBoolean;
@@ -205,8 +206,14 @@ public class ShowMatrixInTreeWindow extends TreeWindowAssistantI implements Item
 			return false;
 		}
 		MesquiteInteger buttonPressed = new MesquiteInteger(1);
-		dialog = new ExtensibleDialog(containerOfModule(),  "Show matrix with tree?",buttonPressed);  //MesquiteTrunk.mesquiteTrunk.containerOfModule()
-		dialog.addLabel("Do you want to show a matrix with the tree?");
+		String title = "Show matrix with tree?";
+		String message = "Do you want to show a matrix with the tree?";
+		if (linkOnly) {
+		title = "Show linked matrix with tree";
+		message = "Options for showing matrix linked to tree.";
+		}
+		dialog = new ExtensibleDialog(containerOfModule(),  title,buttonPressed);  //MesquiteTrunk.mesquiteTrunk.containerOfModule()
+		dialog.addLabel(message);
 		dialog.addLabelSmallText("Note: the matrix will be visible only when the tree is shown in horizontal or vertical orientation.");
 		RadioButtons choices = null;
 		if (!linkOnly){	
@@ -223,7 +230,7 @@ public class ShowMatrixInTreeWindow extends TreeWindowAssistantI implements Item
 		showControlIconCB.addItemListener(this);
 		if (fromIcon){
 			dialog.addBlankLine();
-			dialog.addLabelSmallText("(This dialog also available via menu Tree>Show Matrix in Tree Window.)");
+			dialog.addLabelSmallText("(This dialog also available via menu Tree>Matix Connections.)");
 		}
 		dialog.addAuxiliaryDefaultPanels();
 		String noButton = "Cancel";
@@ -296,6 +303,9 @@ public class ShowMatrixInTreeWindow extends TreeWindowAssistantI implements Item
 		if (checker.compare(this.getClass(), "Queries options", null, commandName, "queryOptions")) {
 			queryOptions(false, true, false);
 		}
+		else if (checker.compare(this.getClass(), "Queries options", null, commandName, "queryLinkedOptions")) {
+			queryOptions(true, true, false);
+		}
 		else if (checker.compare(this.getClass(), "Queries options", null, commandName, "queryOptionsFromIcon")) {
 			queryOptions(false, true, true);
 		}
@@ -308,6 +318,14 @@ public class ShowMatrixInTreeWindow extends TreeWindowAssistantI implements Item
 				extra.turnOnOff(showMatrix);
 				//extra.forceRefresh();
 			}
+		}
+		else if (checker.compare(this.getClass(), "Whether to show a linked matrix", "[true/false]", commandName, "showLinkedMatrix")) {
+
+			parser.setString(arguments);
+			int where = MesquiteInteger.fromString(parser);
+			if (MesquiteInteger.isCombinable(where) && extra!= null)
+						extra.showLinkedMatrix(where);
+			
 		}
 		else if (checker.compare(this.getClass(), "Turns off showing a matrix", "[]", commandName, "hideMatrix")) {
 			showMatrix = false;
@@ -335,6 +353,15 @@ public class ShowMatrixInTreeWindow extends TreeWindowAssistantI implements Item
 		}
 		else if (checker.compare(this.getClass(), "Whether to show the control icon", "[true/false]", commandName, "showControlIcon")) {
 			showControlIcon = MesquiteBoolean.fromTrueFalseString(arguments);
+		}
+		else if (checker.compare(this.getClass(), "Whether to show the control icon", "[true/false]", commandName, "toggleControlIcon")) {
+			showControlIcon = !showControlIcon;
+			if (extra != null)
+			extra.getTreeDisplay().repaint();
+			return new MesquiteBoolean(showControlIcon);
+		}
+		else if (checker.compare(this.getClass(), "Get whether or not to show the control icon", null, commandName, "getShowControlIcon")) {
+			return new MesquiteBoolean(showControlIcon);
 		}
 		else if (checker.compare(this.getClass(), "Choose matrix vs. show one linked to tree", "[0 choose 1 link]", commandName, "chooseOrLink")) {
 			int cL = MesquiteInteger.fromString(arguments);
@@ -383,7 +410,7 @@ public class ShowMatrixInTreeWindow extends TreeWindowAssistantI implements Item
 }
 
 class ShowMatrixLinkedExtra extends TreeDisplayExtra implements TreeDisplayBkgdExtra, Commandable {
-	ShowMatrixInTreeWindow ownerModule;
+	ShowMatrixInTreeWindow module;
 	TreeDisplay treeDisplay;
 	TreeDrawing treeDrawing;
 	CharacterData data;
@@ -401,7 +428,7 @@ class ShowMatrixLinkedExtra extends TreeDisplayExtra implements TreeDisplayBkgdE
 
 	public ShowMatrixLinkedExtra(ShowMatrixInTreeWindow ownerModule, TreeDisplay treeDisplay) {
 		super(ownerModule, treeDisplay);
-		this.ownerModule = ownerModule;
+		this.module = ownerModule;
 		this.treeDisplay = treeDisplay;
 		if (ownerModule.showMatrix)
 			fieldWidth = ownerModule.fieldWidth;
@@ -415,11 +442,30 @@ class ShowMatrixLinkedExtra extends TreeDisplayExtra implements TreeDisplayBkgdE
 		//		timers[i] = new MesquiteTimer();
 	}
 
+	void showLinkedMatrix(int where){
+		MesquiteTree tree = (MesquiteTree)treeDisplay.getTree();
+		CharacterData data = tree.findLinkedMatrix(module.getProject());
+		if (data == null){
+			module.discreetAlert("There is no matrix linked to the tree. A matrix is linked to the tree if they share the same name, or if Mesquite embedded the link when it coordinated the tree's inference.");
+			return;
+		}
+		if (where == 0){
+			module.choose0Link1 = 1;
+			module.showMatrix = true;
+			turnOnOff(true);
+		}
+		else if (where == -1 && module.showMatrix){
+			module.choose0Link1 = 1;
+			module.showMatrix = false;
+			turnOnOff(false);
+		}
+
+	}
 	void turnOnOff(boolean on){
 		boolean changed = false;
 		if (on && fieldWidth == 0){
-			if (ownerModule.fieldWidth>0)
-				fieldWidth = ownerModule.fieldWidth;
+			if (module.fieldWidth>0)
+				fieldWidth = module.fieldWidth;
 			else
 				fieldWidth = 186;
 			changed = true;
@@ -429,8 +475,8 @@ class ShowMatrixLinkedExtra extends TreeDisplayExtra implements TreeDisplayBkgdE
 			changed = true;
 		}
 		if (changed){
-			if (ownerModule.showMatrix)
-				ownerModule.setTree(treeDisplay.getTree());
+			if (module.showMatrix)
+				module.setTree(treeDisplay.getTree());
 			borders.tipsFieldDistance = fieldWidth;
 			treeDisplay.reviseBorders(false);
 			forceRefresh();
@@ -545,7 +591,7 @@ class ShowMatrixLinkedExtra extends TreeDisplayExtra implements TreeDisplayBkgdE
 
 			int count = 0;
 			int baseIC = data.selectedIndexToPartIndex(baseICSel);
-			for (int ic = baseIC; (count+1)*perBox<fieldSize() && (ic<data.getNumChars()); ic=data.nextPart(ic, ownerModule.selectedCharatersOnly)){
+			for (int ic = baseIC; (count+1)*perBox<fieldSize() && (ic<data.getNumChars()); ic=data.nextPart(ic, module.selectedCharatersOnly)){
 				x += perBox; 
 				if (x>xLoc)
 					return ic;
@@ -562,7 +608,7 @@ class ShowMatrixLinkedExtra extends TreeDisplayExtra implements TreeDisplayBkgdE
 				y += perBox;
 			int count=0;
 			int baseIC = data.selectedIndexToPartIndex(baseICSel);
-			for (int ic = baseIC; (count+1)*perBox<fieldSize() && (ic<data.getNumChars()); ic=data.nextPart(ic, ownerModule.selectedCharatersOnly)){
+			for (int ic = baseIC; (count+1)*perBox<fieldSize() && (ic<data.getNumChars()); ic=data.nextPart(ic, module.selectedCharatersOnly)){
 				y += perBox; 
 				if (y>yLoc)
 					return ic;
@@ -584,7 +630,7 @@ class ShowMatrixLinkedExtra extends TreeDisplayExtra implements TreeDisplayBkgdE
 	}
 
 	Color getColorOfState(CharacterData data, int ic, int it){
-			if (data instanceof CategoricalData && !ownerModule.useTraceColors && !(data instanceof MolecularData)) {
+		if (data instanceof CategoricalData && !module.useTraceColors && !(data instanceof MolecularData)) {
 			return ((CategoricalData)data).getColorOfStatesUpperLimit(ic,it, 9);
 		} else
 			return data.getColorOfStates(ic, it);
@@ -592,7 +638,7 @@ class ShowMatrixLinkedExtra extends TreeDisplayExtra implements TreeDisplayBkgdE
 	void drawStateRectangle(Graphics g, double x, double y, double taxonSpace, CharacterData data, int ic, int it){
 
 		if (data instanceof MolecularData){
-			if (data instanceof DNAData && ownerModule.colorAsAminoAcids) {
+			if (data instanceof DNAData && module.colorAsAminoAcids) {
 				g.setColor(((DNAData)data).getColorOfAminoAcid(ic, it, false));
 			}
 			else
@@ -646,7 +692,7 @@ class ShowMatrixLinkedExtra extends TreeDisplayExtra implements TreeDisplayBkgdE
 					numIC = 0;  //redundant, but avoids isolating an example
 					int count = 0;
 					int baseIC = data.selectedIndexToPartIndex(baseICSel);
-					for (int ic = baseIC; (count+1)*perBox<fieldSize() && (ic<data.getNumChars()); ic=data.nextPart(ic, ownerModule.selectedCharatersOnly)){
+					for (int ic = baseIC; (count+1)*perBox<fieldSize() && (ic<data.getNumChars()); ic=data.nextPart(ic, module.selectedCharatersOnly)){
 						drawStateRectangle(g, x, topY,bottomY-topY, data, ic, taxonNumber);
 						x += perBox; 
 						count++;
@@ -681,7 +727,7 @@ class ShowMatrixLinkedExtra extends TreeDisplayExtra implements TreeDisplayBkgdE
 					numIC = 0;  //redundant, but avoids isolating an example
 					int count=0;
 					int baseIC = data.selectedIndexToPartIndex(baseICSel);
-					for (int ic = baseIC; (count+1)*perBox<fieldSize() && (ic<data.getNumChars()); ic=data.nextPart(ic, ownerModule.selectedCharatersOnly)){
+					for (int ic = baseIC; (count+1)*perBox<fieldSize() && (ic<data.getNumChars()); ic=data.nextPart(ic, module.selectedCharatersOnly)){
 						//	timers[2].start();
 						drawStateRectangle(g, leftX, y,rightX-leftX, data, ic,taxonNumber);
 						//	timers[2].end();
@@ -713,7 +759,7 @@ class ShowMatrixLinkedExtra extends TreeDisplayExtra implements TreeDisplayBkgdE
 
 	void drawAndPrintOnTree(Tree tree, int drawnRoot, Graphics g){
 		//	timers[0].start();
-		data = ownerModule.data;
+		data = module.data;
 		treeDrawing = treeDisplay.getTreeDrawing(); //just making sure this is most current
 		Color oldColor = g.getColor();
 		//###################### find edges between adjacent tips
@@ -756,7 +802,7 @@ class ShowMatrixLinkedExtra extends TreeDisplayExtra implements TreeDisplayBkgdE
 		//###################### icons for linked matrix
 		if (treeDisplay.getOrientation() != TreeDisplay.LEFT && treeDisplay.getOrientation() != TreeDisplay.RIGHT && treeDisplay.getOrientation() != TreeDisplay.UP && treeDisplay.getOrientation() != TreeDisplay.DOWN)
 			return;
-		if (!ownerModule.showControlIcon && !ownerModule.showMatrix){
+		if (!module.showControlIcon && !module.showMatrix){
 			linkIconRect.setLocation(-10000, -10000);
 		}
 		else
@@ -770,9 +816,9 @@ class ShowMatrixLinkedExtra extends TreeDisplayExtra implements TreeDisplayBkgdE
 				linkIconRect.setLocation(treeDisplay.effectiveFieldLeftMargin()+ treeDisplay.effectiveFieldWidth()-20, treeDisplay.effectiveFieldTopMargin() + treeDisplay.effectiveFieldHeight()-16);
 
 		iconShown = false;
-		CharacterData linkedMatrix = ((MesquiteTree)tree).findLinkedMatrix(ownerModule.getProject());
+		CharacterData linkedMatrix = ((MesquiteTree)tree).findLinkedMatrix(module.getProject());
 		if (linkedMatrix != null){
-			if (!ownerModule.showMatrix && ownerModule.showControlIcon) {
+			if (!module.showMatrix && module.showControlIcon) {
 				g.drawImage(linkIcon, linkIconRect.x, linkIconRect.y, treeDisplay);
 				iconShown = true;
 				return;
@@ -782,7 +828,7 @@ class ShowMatrixLinkedExtra extends TreeDisplayExtra implements TreeDisplayBkgdE
 				iconShown = true;
 			}
 		}		
-		else if (!ownerModule.showMatrix){
+		else if (!module.showMatrix){
 			return;
 		}
 		else {
@@ -793,7 +839,7 @@ class ShowMatrixLinkedExtra extends TreeDisplayExtra implements TreeDisplayBkgdE
 		//###################### draw Matrix!!!
 		drawAndPrintOnTree(tree, drawnRoot, g);
 
-		if (!ownerModule.showMatrix)
+		if (!module.showMatrix)
 			return;
 		//	timers[4].start();
 
@@ -925,7 +971,7 @@ class ShowMatrixLinkedExtra extends TreeDisplayExtra implements TreeDisplayBkgdE
 	}	
 	public   void drawUnderTree(Tree tree, int drawnRoot, Graphics g) {
 
-		if (!ownerModule.showMatrix)
+		if (!module.showMatrix)
 			return;
 		treeDrawing = treeDisplay.getTreeDrawing();
 		if (treeDrawing == null)
@@ -952,7 +998,7 @@ class ShowMatrixLinkedExtra extends TreeDisplayExtra implements TreeDisplayBkgdE
 	public void printUnderTree(Tree tree, int drawnRoot, Graphics g){}
 
 	public void printOnTree(Tree tree, int drawnRoot, Graphics g) {
-		if (!ownerModule.showMatrix)
+		if (!module.showMatrix)
 			return;
 		//######################
 		drawAndPrintOnTree(tree, drawnRoot, g);
@@ -983,7 +1029,7 @@ class ShowMatrixLinkedExtra extends TreeDisplayExtra implements TreeDisplayBkgdE
 		if (borders.tipsFieldDistance + increase<50)
 			return;
 		borders.tipsFieldDistance += increase;
-		ownerModule.fieldWidth = borders.tipsFieldDistance;
+		module.fieldWidth = borders.tipsFieldDistance;
 		treeDisplay.reviseBorders(false);
 		treeDisplay.redoCalculations(78244);
 		treeDisplay.forceRepaint();
@@ -1006,28 +1052,28 @@ class ShowMatrixLinkedExtra extends TreeDisplayExtra implements TreeDisplayBkgdE
 	/**Add any desired menu items to the right click popup*/
 	public void addToRightClickPopup(MesquitePopup popup, MesquiteTree tree, int branch){
 		try {
-			if (ownerModule.showMatrix){
-				CharacterData linkedMatrix = ((MesquiteTree)treeDisplay.getTree()).findLinkedMatrix(ownerModule.getProject());
-				if (ownerModule.choose0Link1 == 1 && linkedMatrix != null)
-					popup.addItem("Display of Matrix Linked to Tree...", ownerModule, new MesquiteCommand("queryLinkedOptions", ownerModule), "");
-				else if (ownerModule.getProject().getNumberCharMatrices(treeDisplay.getTree().getTaxa()) >0)
-					popup.addItem("Display of Matrix with Tree...", ownerModule, new MesquiteCommand("queryOptions", ownerModule), "");
+			if (module.showMatrix){
+				CharacterData linkedMatrix = ((MesquiteTree)treeDisplay.getTree()).findLinkedMatrix(module.getProject());
+				if (module.choose0Link1 == 1 && linkedMatrix != null)
+					popup.addItem("Display of Matrix Linked to Tree...", module, new MesquiteCommand("queryLinkedOptions", module), "");
+				else if (module.getProject().getNumberCharMatrices(treeDisplay.getTree().getTaxa()) >0)
+					popup.addItem("Display of Matrix with Tree...", module, new MesquiteCommand("queryOptions", module), "");
 			}
 			else {
-				popup.addItem("Show Matrix with Tree...", ownerModule, new MesquiteCommand("queryOptions", ownerModule), "");
+				popup.addItem("Show Matrix with Tree...", module, new MesquiteCommand("queryOptions", module), "");
 			}
-			
+
 			if (tree.nodeIsTerminal(branch)){
-				CharacterData linkedMatrix = ((MesquiteTree)treeDisplay.getTree()).findLinkedMatrix(ownerModule.getProject());
+				CharacterData linkedMatrix = ((MesquiteTree)treeDisplay.getTree()).findLinkedMatrix(module.getProject());
 				if (linkedMatrix != null)
-					popup.addItem("Delete Data for This Taxon from " + linkedMatrix.getName(), ownerModule, new MesquiteCommand("deleteLinkedData", this), Integer.toString(branch));
+					popup.addItem("Delete Data for This Taxon from " + linkedMatrix.getName(), module, new MesquiteCommand("deleteLinkedData", this), Integer.toString(branch));
 			}
 		}
 		catch (Exception e){
 		}
 
 	}
-	
+
 	/*.................................................................................................................*/
 	public Object doCommand(String commandName, String arguments, CommandChecker checker) {
 		if (checker.compare(this.getClass(), "Deletes data linked to tip", null, commandName, "deleteLinkedData")) {
@@ -1035,15 +1081,15 @@ class ShowMatrixLinkedExtra extends TreeDisplayExtra implements TreeDisplayBkgdE
 			if (MesquiteInteger.isCombinable(branch)){
 				MesquiteTree tree = (MesquiteTree)treeDisplay.getTree();
 				if (tree.nodeIsTerminal(branch)){
-					CharacterData linkedMatrix = tree.findLinkedMatrix(ownerModule.getProject());
+					CharacterData linkedMatrix = tree.findLinkedMatrix(module.getProject());
 					int it = tree.taxonNumberOfNode(branch);
 					for (int ic = 0; ic<linkedMatrix.getNumChars(); ic++){
 						linkedMatrix.deassign(ic, it);
 					}
 					linkedMatrix.notifyListeners(this, new Notification(MesquiteListener.DATA_CHANGED));
-					
+
 				}
-		}
+			}
 			return null;
 		}
 
@@ -1058,7 +1104,7 @@ class ShowMatrixLinkedExtra extends TreeDisplayExtra implements TreeDisplayBkgdE
 		}
 		int ic = getCharacterOfLocationInField(x, y);
 		if (ic>=0){
-			MesquiteWindow w = ownerModule.containerOfModule();
+			MesquiteWindow w = module.containerOfModule();
 			String s = "Character " + (ic+1);
 			if (data != null && data.characterHasName(ic))
 				s += " (" + data.getCharacterName(ic) + ")";
@@ -1094,24 +1140,24 @@ class ShowMatrixLinkedExtra extends TreeDisplayExtra implements TreeDisplayBkgdE
 		}
 		else if (linkIconRect.contains(x, y)){
 			if (MesquiteEvent.optionKeyDown(modifiers)){
-				ownerModule.queryOptions(true, true, true);
+				module.queryOptions(true, true, true);
 				return true;
 			}
-			else if (!ownerModule.showMatrix){ //not on yet
+			else if (!module.showMatrix){ //not on yet
 				if (iconShown){
 					MesquitePopup popup = new MesquitePopup(treeDisplay);
-					ownerModule.choose0Link1 = 1;
-					ownerModule.resetMatrix(treeDisplay.getTree());
-					CharacterData data = ownerModule.data;
-					CharacterData linkedData = ((MesquiteTree)tree).findLinkedMatrix(ownerModule.getProject());
+					module.choose0Link1 = 1;
+					module.resetMatrix(treeDisplay.getTree());
+					CharacterData data = module.data;
+					CharacterData linkedData = ((MesquiteTree)tree).findLinkedMatrix(module.getProject());
 					if (linkedData != null) {
 						popup.addItem("Tree has linked matrix: " + linkedData.getName(),  MesquiteCommand.nullCommand, null);
 						popup.addItem("-",  MesquiteCommand.nullCommand, null);
 					}
-					popup.addItem("Show Matrix Linked to Tree",  new MesquiteCommand("showLinked", ownerModule), null);
-					popup.addItem("Display Options...", new MesquiteCommand("queryOptionsFromIcon", ownerModule), null);
+					popup.addItem("Show Matrix Linked to Tree",  new MesquiteCommand("showLinked", module), null);
+					popup.addItem("Display Options...", new MesquiteCommand("queryOptionsFromIcon", module), null);
 					popup.addItem("-",  MesquiteCommand.nullCommand, null);
-					popup.addItem("Go to Matrix Window",  new MesquiteCommand("showMatrixWindow", ownerModule), null);
+					popup.addItem("Go to Matrix Window",  new MesquiteCommand("showMatrixWindow", module), null);
 					popup.showPopup(x, y);
 
 
@@ -1123,16 +1169,16 @@ class ShowMatrixLinkedExtra extends TreeDisplayExtra implements TreeDisplayBkgdE
 			}
 			else { //on; turn off
 				MesquitePopup popup = new MesquitePopup(treeDisplay);
-				CharacterData data = ownerModule.data;
-				CharacterData linkedData = ((MesquiteTree)tree).findLinkedMatrix(ownerModule.getProject());
+				CharacterData data = module.data;
+				CharacterData linkedData = ((MesquiteTree)tree).findLinkedMatrix(module.getProject());
 				if (data != null && data == linkedData) {
 					popup.addItem("Tree has linked matrix: " + data.getName(),  MesquiteCommand.nullCommand, null);
 					popup.addItem("-",  MesquiteCommand.nullCommand, null);
 				}
-				popup.addItem("Hide Matrix",  new MesquiteCommand("hideMatrix", ownerModule), null);
-				popup.addItem("Display Options...", new MesquiteCommand("queryOptionsFromIcon", ownerModule), null);
+				popup.addItem("Hide Matrix",  new MesquiteCommand("hideMatrix", module), null);
+				popup.addItem("Display Options...", new MesquiteCommand("queryOptionsFromIcon", module), null);
 				popup.addItem("-",  MesquiteCommand.nullCommand, null);
-				popup.addItem("Go to Matrix Window",  new MesquiteCommand("showMatrixWindow", ownerModule), null);
+				popup.addItem("Go to Matrix Window",  new MesquiteCommand("showMatrixWindow", module), null);
 				popup.showPopup(x, y);
 
 			}

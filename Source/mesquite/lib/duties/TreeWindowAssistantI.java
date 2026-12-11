@@ -25,7 +25,10 @@ public abstract class TreeWindowAssistantI extends TreeWindowAssistant  {
  	public String getDutyName() {
  		return "INIT Assistant for Tree Window";
    	 }
-
+	public String[] getDefaultModule(){
+	return new String[]{"#ShowMatrixWithTreeController"};
+	}
+	
 }
 
 

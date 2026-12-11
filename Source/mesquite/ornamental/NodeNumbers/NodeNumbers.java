@@ -17,8 +17,10 @@ package mesquite.ornamental.NodeNumbers;
 import java.awt.Color;
 import java.awt.FontMetrics;
 import java.awt.Graphics;
+import java.awt.Graphics2D;
 
 import mesquite.lib.CommandChecker;
+import mesquite.lib.Debugg;
 import mesquite.lib.MesquiteBoolean;
 import mesquite.lib.MesquiteFile;
 import mesquite.lib.MesquiteModule;
@@ -142,6 +144,7 @@ class NodeNumbersExtra extends TreeDisplayDrawnExtra {
 	   }
 	/*.................................................................................................................*/
 	public   void drawOnTree(Tree tree, int drawnRoot, Graphics g) {
+		Debugg.errln(" node numbers composite " + ((Graphics2D)g).getComposite());
 		drawSpots(treeDisplay, tree, drawnRoot, g);
 	}
 	public   void printOnTree(Tree tree, int drawnRoot, Graphics g) {

@@ -94,6 +94,7 @@ import mesquite.lib.ui.MesquitePanel;
 import mesquite.lib.ui.MesquitePopup;
 import mesquite.lib.ui.MesquitePrintJob;
 import mesquite.lib.ui.MesquiteScrollbar;
+import mesquite.lib.ui.MesquiteSubmenuSpec;
 import mesquite.lib.ui.MesquiteTool;
 import mesquite.lib.ui.MesquiteWindow;
 import mesquite.lib.ui.MessagePanel;
@@ -121,6 +122,8 @@ public class MultiTreeWindowMaker extends FileAssistantT implements TreeDisplayH
 	MesquiteBoolean legendBotRight = new MesquiteBoolean(false);
 	DataWindowMaker previousMatrixWindowMaker = null;
 	MesquiteModule sepTreeWindowMaker = null;
+	MesquiteBoolean showLinkedStrikeout = new MesquiteBoolean(true);
+	MesquiteBoolean showLinkedNull = new MesquiteBoolean(true);
 
 	/*.................................................................................................................*/
 	public boolean startJob(String arguments, Object condition, boolean hiredByName) {
@@ -155,6 +158,12 @@ public class MultiTreeWindowMaker extends FileAssistantT implements TreeDisplayH
 			resetContainingMenuBar();
 			resetAllWindowsMenus();
 		}
+		// ===================== Matrix Connections submenu ====================
+		MesquiteSubmenuSpec matrixConnectionsSM = addSubmenu(null, "Marks for Linked Matrices");
+		addCheckMenuItemToSubmenu(null, matrixConnectionsSM, "Toggle \"\\\\\" if Tips or Linked Sequence Marked with Strikeout", new MesquiteCommand("toggleLinkedStrikeout", this), showLinkedStrikeout);
+		addCheckMenuItemToSubmenu(null, matrixConnectionsSM, "Toggle \"∅\" if No Sequence in Linked Matrix", new MesquiteCommand("toggleLinkedNull", this), showLinkedNull);
+		
+		// =====================================================================
 		return true;
 	}
 	/*............................................................................. */
@@ -170,6 +179,9 @@ public class MultiTreeWindowMaker extends FileAssistantT implements TreeDisplayH
 
 	public boolean isPrerelease(){
 		return false;
+	}
+	public void fileReadIn(MesquiteFile f) {
+		multiTreeWindow.resetMatrixConnectionBooleans();
 	}
 
 	/** Returns true if other modules can control the orientation */
@@ -365,6 +377,22 @@ public class MultiTreeWindowMaker extends FileAssistantT implements TreeDisplayH
 				multiTreeWindow.setVisible(true);
 			return multiTreeWindow;
 		}
+		// ===================== Matrix Connections submenu ====================
+		else if (checker.compare(this.getClass(), "Toggle slash through tips with Strikeout", null, commandName, "toggleLinkedStrikeout")) {
+			MesquiteModule mb = findEmployeeWithName("#ShowLinkedMarksAbsences");
+			if (mb != null){
+				MesquiteBoolean show = (MesquiteBoolean)mb.doCommand("showLinkedStrikeout", null, CommandChecker.defaultChecker);
+				showLinkedStrikeout.setValue(show);
+			}
+		}
+		else if (checker.compare(this.getClass(), "Toggle null symbol if not sequence in linked matrix", null, commandName, "toggleLinkedNull")) {
+			MesquiteModule mb = findEmployeeWithName("#ShowLinkedMarksAbsences");
+			if (mb != null) {
+				MesquiteBoolean show = (MesquiteBoolean)mb.doCommand("showAbsentLinked", null, CommandChecker.defaultChecker);
+				showLinkedNull.setValue(show);
+			}
+		}
+		// =====================================================================*/
 		else if (checker.compare(this.getClass(), "To warn user that this command is no longer viable.", null, commandName, "setTreeSource")) {
 			MesquiteMessage.discreetNotifyUser("The file was saved with an older version of MultiTreeWindow.  For this reason, the tree source specified in the file could not be read.")  ;
 		}    	
@@ -695,6 +723,16 @@ class MultiTreeWindow extends MesquiteWindow implements KeyListener, Commandable
 		}
 	}
 
+	/* ................................................................................................................. */
+	void resetMatrixConnectionBooleans(){
+		MesquiteModule sLMA = ownerModule.findEmployeeWithName("#ShowLinkedMarksAbsences");
+		if (sLMA != null){
+			MesquiteBoolean show = (MesquiteBoolean)sLMA.doCommand("getShowLinkedStrikeout", null, CommandChecker.defaultChecker);
+			MTWmodule.showLinkedStrikeout.setValue(show);
+			show = (MesquiteBoolean)sLMA.doCommand("getShowAbsentLinked", null, CommandChecker.defaultChecker);
+			MTWmodule.showLinkedNull.setValue(show);
+		}
+	}
 
 	/*.................................................................................................................*/
 	/** When called the window will determine its own title.  MesquiteWindows need
@@ -1158,10 +1196,10 @@ class MTWExtra extends TreeDisplayExtra implements Commandable, TreeDisplayExtra
 				CharacterData data = ((MesquiteTree)treeDisplay.getTree()).findLinkedMatrix(module.getProject());
 				if (data != null && data instanceof MolecularData) {
 					popup.addItem("-", (MesquiteCommand)null, null);
-					popup.addItem("Mark Tips and Linked Sequences In Clade", module, new MesquiteCommand("markLinkedSequencesClade", this), Integer.toString(branch) +" true true" );
-					popup.addItem("Mark Tips and Linked Sequences Outside of Clade", module, new MesquiteCommand("markLinkedSequencesClade", this), Integer.toString(branch) +" true false");
-					popup.addItem("Unmark Tips and Linked Sequences In Clade", module, new MesquiteCommand("markLinkedSequencesClade", this), Integer.toString(branch)+ " false true");
-					popup.addItem("Unmark Tips and Linked Sequences Outside of Clade", module, new MesquiteCommand("markLinkedSequencesClade", this), Integer.toString(branch) +" false false");
+					popup.addItem("Strikeout Mark Tips and Linked Sequences In Clade", module, new MesquiteCommand("markLinkedSequencesClade", this), Integer.toString(branch) +" true true" );
+					popup.addItem("Strikeout Mark Tips and Linked Sequences Outside of Clade", module, new MesquiteCommand("markLinkedSequencesClade", this), Integer.toString(branch) +" true false");
+					popup.addItem("Strikeout Unmark Tips and Linked Sequences In Clade", module, new MesquiteCommand("markLinkedSequencesClade", this), Integer.toString(branch)+ " false true");
+					popup.addItem("Strikeout Unmark Tips and Linked Sequences Outside of Clade", module, new MesquiteCommand("markLinkedSequencesClade", this), Integer.toString(branch) +" false false");
 					popup.addItem("-", (MesquiteCommand)null, null);
 					popup.addItem("Delete Linked Sequences In Clade", module, new MesquiteCommand("deleteLinkedSequencesClade", this), Integer.toString(branch)+ " true");
 					popup.addItem("Delete Linked Sequences Outside of Clade", module, new MesquiteCommand("deleteLinkedSequencesClade", this), Integer.toString(branch) +" false");
@@ -1178,8 +1216,8 @@ class MTWExtra extends TreeDisplayExtra implements Commandable, TreeDisplayExtra
 				if (data != null && data instanceof MolecularData) {
 					popup.addItem("-", (MesquiteCommand)null, null);
 					popup.addItem("Show Linked Sequence", module, new MesquiteCommand("showLinkedSequence", this), Integer.toString(taxon));
-					popup.addItem("Mark Tip and Linked Sequence", module, new MesquiteCommand("markLinkedSequence", this), Integer.toString(taxon));
-					popup.addItem("Unmark Tip and Linked Sequence", module, new MesquiteCommand("unmarkLinkedSequence", this), Integer.toString(taxon));
+					popup.addItem("Strikeout Mark Tip and Linked Sequence", module, new MesquiteCommand("markLinkedSequence", this), Integer.toString(taxon));
+					popup.addItem("Strikeout Unmark Tip and Linked Sequence", module, new MesquiteCommand("unmarkLinkedSequence", this), Integer.toString(taxon));
 					popup.addItem("-", (MesquiteCommand)null, null);
 					popup.addItem("Delete Linked Sequence", module, new MesquiteCommand("deleteLinkedSequence", this), Integer.toString(taxon));
 
@@ -1243,7 +1281,7 @@ class MTWExtra extends TreeDisplayExtra implements Commandable, TreeDisplayExtra
 	public void markTipsInClade(MesquiteTree tree,  int node, Bits bits, boolean select) {
 		if (tree.nodeIsTerminal(node)){
 			bits.setBit(tree.taxonNumberOfNode(node), select);
-			tree.setAssociatedBit(Associable.markedNR, node, select);
+			tree.setAssociatedBit(Associable.strikeoutNR, node, select);
 		}
 		for (int d = tree.firstDaughterOfNode(node); tree.nodeExists(d); d = tree.nextSisterOfNode(d)) 
 			markTipsInClade(tree, d, bits, select);
@@ -1252,7 +1290,7 @@ class MTWExtra extends TreeDisplayExtra implements Commandable, TreeDisplayExtra
 	public void markTipsOutsideClade(MesquiteTree tree,  int node, int targetNode, Bits bits, boolean select) {
 		if (tree.nodeIsTerminal(node)){
 			bits.setBit(tree.taxonNumberOfNode(node), select);
-			tree.setAssociatedBit(Associable.markedNR, node, select);
+			tree.setAssociatedBit(Associable.strikeoutNR, node, select);
 		}
 		else if (node != targetNode)
 			for (int d = tree.firstDaughterOfNode(node); tree.nodeExists(d); d = tree.nextSisterOfNode(d)) 
@@ -1350,14 +1388,14 @@ class MTWExtra extends TreeDisplayExtra implements Commandable, TreeDisplayExtra
 				CharacterData data = myTree.findLinkedMatrix(module.getProject());
 				if (data != null){
 					Associable taxInfo = data.getTaxaInfo(true);
-					taxInfo.setAssociatedBit(Associable.markedNR, taxon, true);
+					taxInfo.setAssociatedBit(Associable.strikeoutNR, taxon, true);
 					data.notifyListeners(this, new Notification(MesquiteListener.ASSOCIATED_CHANGED));
 				}
 				if (originalTree != null){
-					originalTree.setAssociatedBit(Associable.markedNR, originalTree.nodeOfTaxonNumber(taxon), true);
+					originalTree.setAssociatedBit(Associable.strikeoutNR, originalTree.nodeOfTaxonNumber(taxon), true);
 					originalTree.notifyListeners(this, new Notification(MesquiteListener.ASSOCIATED_CHANGED));
 				}
-				myTree.setAssociatedBit(Associable.markedNR, myTree.nodeOfTaxonNumber(taxon), true);
+				myTree.setAssociatedBit(Associable.strikeoutNR, myTree.nodeOfTaxonNumber(taxon), true);
 				treeDisplay.repaint();
 			}
 			return null;
@@ -1370,14 +1408,14 @@ class MTWExtra extends TreeDisplayExtra implements Commandable, TreeDisplayExtra
 				CharacterData data = myTree.findLinkedMatrix(module.getProject());
 				if (data != null){
 					Associable taxInfo = data.getTaxaInfo(true);
-					taxInfo.setAssociatedBit(Associable.markedNR, taxon, false);
+					taxInfo.setAssociatedBit(Associable.strikeoutNR, taxon, false);
 					data.notifyListeners(this, new Notification(MesquiteListener.ASSOCIATED_CHANGED));
 				}
 				if (originalTree != null){
-					originalTree.setAssociatedBit(Associable.markedNR, originalTree.nodeOfTaxonNumber(taxon), false);
+					originalTree.setAssociatedBit(Associable.strikeoutNR, originalTree.nodeOfTaxonNumber(taxon), false);
 					originalTree.notifyListeners(this, new Notification(MesquiteListener.ASSOCIATED_CHANGED));
 				}
-				myTree.setAssociatedBit(Associable.markedNR, myTree.nodeOfTaxonNumber(taxon), false);
+				myTree.setAssociatedBit(Associable.strikeoutNR, myTree.nodeOfTaxonNumber(taxon), false);
 				treeDisplay.repaint();
 			}
 			return null;

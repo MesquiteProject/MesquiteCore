@@ -50,7 +50,7 @@ public abstract class Associable extends Attachable implements Commandable, Anno
 	public static int totalDisposedA=0;
 	public static int totalFinalizedA=0;
 	public static NameReference selectedNR = NameReference.getNameReference("selected");
-	public static NameReference markedNR = NameReference.getNameReference("marked");
+	public static NameReference strikeoutNR = NameReference.getNameReference("strikeout");
 
 
 	/** A number recording the version number.  With every change of the object, the version number is incremented. Used now for trees and taxa.*/

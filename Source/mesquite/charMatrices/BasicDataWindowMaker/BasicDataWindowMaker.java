@@ -4446,7 +4446,7 @@ class MatrixTable extends mesquite.lib.table.CMTable implements MesquiteDroppedF
 		if (showStrikeMarked.getValue()){
 			Associable tInfo = data.getTaxaInfo(false);
 			if (tInfo!= null){
-				Bits bits = tInfo.getAssociatedBits(Associable.markedNR);
+				Bits bits = tInfo.getAssociatedBits(Associable.strikeoutNR);
 				if (bits != null && bits.isBitOn(row)) {
 					Color cc = g.getColor();
 					g.setColor(Color.white);
