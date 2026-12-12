@@ -333,9 +333,13 @@ public class ColorDistribution {
 	public static Composite alphaComposite2 =  AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 0.2f);
 	public static Composite alphaComposite3 =  AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 0.3f);
 	public static Composite alphaComposite5 =  AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 0.5f);
+	public static Composite alphaComposite8 =  AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 0.8f);
 	public static Composite alphaCompositeFULL =  AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 1f);
 	static Composite storedComposite = null;
 	static float prevCompositeFloat = 0;
+	public static Composite[] strongRamp = new Composite[]{ColorDistribution.alphaComposite05, ColorDistribution.alphaComposite1, ColorDistribution.alphaComposite2, ColorDistribution.alphaComposite3, ColorDistribution.alphaComposite5, ColorDistribution.alphaCompositeFULL};
+	public static Composite[] mediumRamp = new Composite[]{ColorDistribution.alphaComposite02, ColorDistribution.alphaComposite05, ColorDistribution.alphaComposite1, ColorDistribution.alphaComposite2, ColorDistribution.alphaComposite5, ColorDistribution.alphaComposite8};
+	public static Composite[] softRamp = new Composite[]{ColorDistribution.alphaComposite01, ColorDistribution.alphaComposite03, ColorDistribution.alphaComposite05, ColorDistribution.alphaComposite08, ColorDistribution.alphaComposite2, ColorDistribution.alphaComposite5};
 
 	public static void setTransparentGraphics(Graphics g, float f) {
 		if (g!=null && (g instanceof Graphics2D)) {

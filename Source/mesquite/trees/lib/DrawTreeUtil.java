@@ -964,6 +964,9 @@ public class DrawTreeUtil {
 	/*################### For Node/branch/tree clouds for HighlightConcerns & others ###################*/
 	/*=~=~=~=~=~=~=~=~=~=~=~=~=~=~=~=~=~=~=~=~=~=~=~=~=~=~=~=~=~=~=~=~=~=~=~=~=~=~=~=~=~=~=*/
 	public static void drawTipCloud(TreeDisplay treeDisplay, MesquiteTree tree, int node, Graphics g, Color color, double sizeMultiplier){
+		drawTipCloud(treeDisplay, tree, node, g, color, sizeMultiplier, ColorDistribution.strongRamp);
+	}
+	public static void drawTipCloud(TreeDisplay treeDisplay, MesquiteTree tree, int node, Graphics g, Color color, double sizeMultiplier, Composite[] ramp){
 		double edgeWidth = treeDisplay.getTreeDrawing().getEdgeWidth();
 		double centeringOffsetX = 0; double centeringOffsetY =0;
 		if (treeDisplay.isUp()){
@@ -987,8 +990,11 @@ public class DrawTreeUtil {
 	}
 
 	/*_________________________________________________________________*/
-
 	public static void drawBranchCloud(TreeDisplay treeDisplay, MesquiteTree tree, int node, Graphics g, Color color, double sizeMultiplier){
+	drawBranchCloud(treeDisplay, tree, node, g, color, sizeMultiplier, ColorDistribution.strongRamp);
+	}
+	
+	public static void drawBranchCloud(TreeDisplay treeDisplay, MesquiteTree tree, int node, Graphics g, Color color, double sizeMultiplier, Composite[] ramp){
 		double edgeWidth = treeDisplay.getTreeDrawing().getEdgeWidth();
 		double centeringOffsetX = 0; double centeringOffsetY =0;
 		if (treeDisplay.isUp()){
@@ -1022,20 +1028,24 @@ public class DrawTreeUtil {
 			cloudLength = Math.abs(by-ty)/1.3;
 			if (cloudLength < cloudWidth)
 				cloudLength = cloudWidth;
-			GraphicsUtil.fillFadingOval(g, centreX-cloudWidth/2, centreY-cloudLength/2, cloudWidth,cloudLength, color);
+			GraphicsUtil.fillFadingOval(g, centreX-cloudWidth/2, centreY-cloudLength/2, cloudWidth,cloudLength, color, ramp);
 		}
 		else if (by == ty){ // left right
 			cloudLength = Math.abs(bx-tx)/1.3;
 			if (cloudLength < cloudWidth)
 				cloudLength = cloudWidth;
-			GraphicsUtil.fillFadingOval(g, centreX-cloudLength/2, centreY-cloudWidth/2, cloudLength,cloudWidth, color);
+			GraphicsUtil.fillFadingOval(g, centreX-cloudLength/2, centreY-cloudWidth/2, cloudLength,cloudWidth, color, ramp);
 		}
 		else
-			GraphicsUtil.fillFadingOval(g, centreX-cloudWidth/2, centreY-cloudWidth/2, cloudWidth,cloudWidth, color);
+			GraphicsUtil.fillFadingOval(g, centreX-cloudWidth/2, centreY-cloudWidth/2, cloudWidth,cloudWidth, color, ramp);
 
 	}
 	/*_________________________________________________________________*/
 	public static void drawTreeCloud(TreeDisplay treeDisplay, MesquiteTree tree, Graphics g, Color color, double sizeMultiplier){
+		drawTreeCloud(treeDisplay, tree, g, color, sizeMultiplier, ColorDistribution.strongRamp);
+	}
+	
+	public static void drawTreeCloud(TreeDisplay treeDisplay, MesquiteTree tree, Graphics g, Color color, double sizeMultiplier, Composite[] ramp){
 		double spanTree = 0;
 		double subRootX = treeDisplay.getTreeDrawing().lineBaseX[tree.getRoot()];
 		double subRootY = treeDisplay.getTreeDrawing().lineBaseY[tree.getRoot()];

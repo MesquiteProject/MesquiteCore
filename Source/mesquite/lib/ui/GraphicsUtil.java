@@ -894,27 +894,20 @@ public class GraphicsUtil {
 		ColorDistribution.setComposite(g, composite);		
 	}
 	public static void fillFadingOval (Graphics g, double x, double y, double w, double h, Color color) {
+	fillFadingOval(g, x, y, w, h, color, new Composite[]{ColorDistribution.alphaComposite05, ColorDistribution.alphaComposite1, ColorDistribution.alphaComposite2, ColorDistribution.alphaComposite3, ColorDistribution.alphaComposite5, ColorDistribution.alphaCompositeFULL});
+	}
+	public static void fillFadingOval (Graphics g, double x, double y, double w, double h, Color color, Composite[] ramp) {
 		Composite composite = ColorDistribution.getComposite(g);
 		Color oldColor = g.getColor();
 		g.setColor(color);
 		int step = 0;
-		ColorDistribution.setTransparentGraphics(g,ColorDistribution.alphaComposite05); 
+		ColorDistribution.setTransparentGraphics(g,ramp[0]); 
 		fillOval(g, x, y, w, h);
-		ColorDistribution.setTransparentGraphics(g,ColorDistribution.alphaComposite1); 
+		for (int i = 1; i<ramp.length; i++){
+		ColorDistribution.setTransparentGraphics(g,ramp[i]); 
 		fillOval(g, x + step*w/10.0, y + step*h/10.0, w-step*w/5.0, h - step*h/5.0);
 		step++;
-		ColorDistribution.setTransparentGraphics(g,ColorDistribution.alphaComposite2); 
-		fillOval(g, x + step*w/10.0, y + step*h/10.0, w-step*w/5.0, h - step*h/5.0);
-		step++;
-		ColorDistribution.setTransparentGraphics(g,ColorDistribution.alphaComposite3); 
-		fillOval(g, x + step*w/10.0, y + step*h/10.0, w-step*w/5.0, h - step*h/5.0);
-		step++;
-		ColorDistribution.setTransparentGraphics(g,ColorDistribution.alphaComposite5); 
-		fillOval(g, x + step*w/10.0, y + step*h/10.0, w-step*w/5.0, h - step*h/5.0);
-		step++;
-		ColorDistribution.setTransparentGraphics(g,ColorDistribution.alphaCompositeFULL); 
-		fillOval(g, x + step*w/10.0, y + step*h/10.0, w-step*w/5.0, h - step*h/5.0);
-		step++;
+		}
 		g.setColor(oldColor);
 		ColorDistribution.setComposite(g, composite);		
 	}
