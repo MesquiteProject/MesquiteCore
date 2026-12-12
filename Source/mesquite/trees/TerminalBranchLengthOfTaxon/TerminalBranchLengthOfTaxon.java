@@ -13,17 +13,29 @@ GNU Lesser General Public License.  (http://www.gnu.org/copyleft/lesser.html)
  */
 package mesquite.trees.TerminalBranchLengthOfTaxon;
 
+import java.awt.Color;
+
+import mesquite.lib.CommandChecker;
 import mesquite.lib.MesquiteDouble;
+import mesquite.lib.MesquiteFile;
+import mesquite.lib.MesquiteInteger;
 import mesquite.lib.MesquiteNumber;
 import mesquite.lib.MesquiteString;
+import mesquite.lib.MesquiteThread;
+import mesquite.lib.Snapshot;
+import mesquite.lib.StringUtil;
 import mesquite.lib.duties.BranchLengthStatistic;
 import mesquite.lib.duties.DependsOnlyOnTreeForm;
 import mesquite.lib.duties.NumberForTree;
+import mesquite.lib.taxa.Taxa;
 import mesquite.lib.tree.Tree;
+import mesquite.lib.ui.ColorDistribution;
+import mesquite.lib.taxa.Taxon;
+
 
 public class TerminalBranchLengthOfTaxon extends NumberForTree implements BranchLengthStatistic, DependsOnlyOnTreeForm {
 	MesquiteNumber nt;
-	int taxonNumber = 0;
+	int taxonNumber = MesquiteInteger.unassigned;
 	/*.................................................................................................................*/
 	public boolean startJob(String arguments, Object condition, boolean hiredByName) {
 		nt= new MesquiteNumber();
@@ -49,9 +61,37 @@ public class TerminalBranchLengthOfTaxon extends NumberForTree implements Branch
 		return NEXTRELEASE;  
 	}
 	/*.................................................................................................................*/
+	public Snapshot getSnapshot(MesquiteFile file) {
+		Snapshot temp = new Snapshot();
+		temp.addLine("taxonNumber " + taxonNumber);
+		return temp;
+	}
+
+
+	/*.................................................................................................................*/
+	public Object doCommand(String commandName, String arguments, CommandChecker checker) {
+		 if (checker.compare(this.getClass(), "specifies taxon number", null, commandName, "taxonNumber")) {
+			int it = MesquiteInteger.fromString(arguments);
+			if (MesquiteInteger.isCombinable(it)){
+				taxonNumber = it;
+				parametersChanged();
+			}
+		} 
+		else
+			return  super.doCommand(commandName, arguments, checker);
+		return null;
+	}
+	/*.................................................................................................................*/
 	public void calculateNumber(Tree tree, MesquiteNumber result, MesquiteString resultString) {
 		if (result==null || tree==null)
 			return;
+		Taxa taxa = tree.getTaxa();
+		if (!MesquiteInteger.isCombinable(taxonNumber)) {
+			Taxon taxon =taxa.userChooseTaxon(containerOfModule(), "Choose taxon");
+			taxonNumber = taxa.whichTaxonNumber(taxon);
+		}
+		if (!MesquiteInteger.isCombinable(taxonNumber))
+			taxonNumber=0;
 		clearResultAndLastResult(result);
 		int node = tree.nodeOfTaxonNumber(taxonNumber);
 		if (node>=0) {
@@ -69,7 +109,7 @@ public class TerminalBranchLengthOfTaxon extends NumberForTree implements Branch
 		return "Terminal Branch Length of Taxon";
 	}
 	public String getNameForMenuItem() {
-		return "Terminal Branch Length of Taxon";
+		return "Terminal Branch Length of Taxon...";
 	}
 	/*.................................................................................................................*/
 	/*.................................................................................................................*/
