@@ -83,7 +83,19 @@ public class TDLegendWithColors extends TreeDisplayLegend {
 		if (messageBox!=null)
 			messageBox.setVisible(b);
 		if (specsBox!=null)// && traceModule.showReconstruct.getValue())
+			specsBox.setVisible(!suppressSpecsBox && b);
+	}
+	
+	boolean suppressSpecsBox = false;
+	public void setSuppressSpecsBox(boolean b){
+		suppressSpecsBox = b;
+		if (specsBox!=null){
+			boolean was = specsBox.isVisible();
 			specsBox.setVisible(b);
+			if (was != b){
+			reviseBounds();
+			}
+		}
 	}
 	
 	public void setColorRecords(ColorRecord[] colors){
@@ -181,12 +193,17 @@ public class TDLegendWithColors extends TreeDisplayLegend {
 			setBounds(where.x,where.y,legendWidth, legendHeight);
 	}
 	public void checkComponentSizes(){
-		specsBox.setBounds(1,scrollAreaHeight+2,legendWidth-2, specsHeight);
-		specsBox.setVisible(true);
 		messageHeight = messageBox.getHeightNeeded();
 		if (messageHeight<20)
 			messageHeight = 20;
+		if (!suppressSpecsBox){
+		specsBox.setBounds(1,scrollAreaHeight+2,legendWidth-2, specsHeight);
+		specsBox.setVisible(true);
 		legendHeight=getNumBoxes()*16+scrollAreaHeight + specsHeight + e + messageHeight + 4;
+		}
+		else {
+			legendHeight=getNumBoxes()*16+scrollAreaHeight + 0 + e + messageHeight + 4;
+		}
 		messageBox.setBounds(2,legendHeight-messageHeight-4,legendWidth-6, messageHeight);
 	}
 	
