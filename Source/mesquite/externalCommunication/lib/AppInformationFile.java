@@ -46,10 +46,27 @@ public class AppInformationFile implements Listable {
 		else
 			return appsFilePath + MesquiteFile.fileSeparator + "appinfo.xml";
 	}
+	/*.................................................................................................................*/
+	public boolean appForThisOS(){
+		if (MesquiteTrunk.isMacOSX()){
+			return (MesquiteFile.fileExists(appsFilePath + "Contents" + MesquiteFile.fileSeparator + "Resources" + MesquiteFile.fileSeparator + "appinfo.xml"));
+		}
+		else if (MesquiteFile.fileExists(appsFilePath + MesquiteFile.fileSeparator + "appinfo.xml")){
+			if (appsFilePath.contains("windows"))
+					return MesquiteTrunk.isWindows();
+			else	if (appsFilePath.contains("linux"))
+				return MesquiteTrunk.isLinux();
+		}
+		return false;
+	}
 
 	/*.................................................................................................................*/
 	public boolean processAppInfoFile(){
 		appsFilePath = MesquiteFile.getPathWithSingleSeparatorAtEnd(MesquiteTrunk.appsDirectory) +appNameWithinAppsDirectory +MesquiteFile.fileSeparator;
+		if (!appForThisOS()){
+			return false;
+		}
+		
 		String infoFilePath = getAppInfoFilePath();
 		String s = MesquiteFile.getFileContentsAsString(infoFilePath); 
 		Document doc = XMLUtil.getDocumentFromString(s);
