@@ -26,10 +26,12 @@ import mesquite.lib.EmployeeNeed;
 import mesquite.lib.MesquiteInteger;
 import mesquite.lib.MesquiteModule;
 import mesquite.lib.MesquiteString;
+import mesquite.lib.MesquiteStringBuffer;
 import mesquite.lib.MesquiteTrunk;
 import mesquite.lib.characters.CharacterData;
 import mesquite.lib.duties.DataWindowAssistantI;
 import mesquite.lib.table.MesquiteTable;
+import mesquite.lib.taxa.Taxa;
 import mesquite.lib.ui.MesquiteMenuItemSpec;
 import mesquite.lib.ui.MesquiteSubmenuSpec;
 import mesquite.molec.lib.FindSequenceCriterion;
@@ -66,6 +68,7 @@ public class FindSequence extends DataWindowAssistantI {
 			MesquiteMenuItemSpec mm3 =addMenuItem(MesquiteTrunk.editMenu, "Copy Sequence", makeCommand("copySequence", this));
 			mm3.setShortcut(KeyEvent.VK_C);
 			mm3.setShortcutNeedsShift(true);
+			MesquiteMenuItemSpec mm4 =addMenuItem(MesquiteTrunk.editMenu, "Copy Sequence as FASTA", makeCommand("copyFASTASequence", this));
 			return true;
 		}
 		return false;
@@ -92,9 +95,33 @@ public class FindSequence extends DataWindowAssistantI {
 		if (employee == criterionTask)
 			criterionTask = null;
 	}
+	
+	boolean selectedSequencesIntoStringBuffer(StringBuffer sb) {
+		Taxa taxa = data.getTaxa();
+		MesquiteStringBuffer msb = new MesquiteStringBuffer(100);
+		boolean someSequences = false;
+		for (int it=0; it<data.getNumChars() && it < table.getNumRows(); it++) {
+			if (table.anyCellInRowSelectedAnyWay(it)) {
+				boolean atLeastOne = false;
+				msb.append(">"+taxa.getTaxonName(it) + "\n");
+				for (int ic = 0; ic<=data.getNumChars(); ic++) {  
+					if (table.isCellSelectedAnyWay(ic,it) && !data.isInapplicable(ic, it)) {
+						data.statesIntoStringBuffer(ic, it, msb, false, false, false);
+						atLeastOne = true;
+						someSequences = true;
+					}
+				}
+				if (atLeastOne)
+					sb.append(msb.toString()+"\n");
+			}
+		}
+		return someSequences;
+	}
+	
+	
 	/*.................................................................................................................*/
-    	 public Object doCommand(String commandName, String arguments, CommandChecker checker) {
-    	 	if (checker.compare(this.getClass(), "Finds sequence",null, commandName, "findSequence")) {
+	public Object doCommand(String commandName, String arguments, CommandChecker checker) {
+		if (checker.compare(this.getClass(), "Finds sequence",null, commandName, "findSequence")) {
 			//hire assistant
 			if (criterionTask == null || !criterionTask.nameMatches(parser.getFirstToken(arguments)))
 				criterionTask = (FindSequenceCriterion)replaceEmployee(FindSequenceCriterion.class, arguments, "Criterion", criterionTask);
@@ -106,9 +133,9 @@ public class FindSequence extends DataWindowAssistantI {
 			firstTaxon = 0;
 			if (criterionTask instanceof FindSequenceCriterionG)
 				seek("No instances found");
-   	 		
+
 		}
-    	 	else if (checker.compare(this.getClass(), "Finds all sequences matching a criterion",null, commandName, "findAllSequences")) {
+		else if (checker.compare(this.getClass(), "Finds all sequences matching a criterion",null, commandName, "findAllSequences")) {
 			//hire assistant
 			if (criterionTask == null || !criterionTask.nameMatches(parser.getFirstToken(arguments)))
 				criterionTask = (FindSequenceCriterionG)replaceEmployee(FindSequenceCriterionG.class, arguments, "Criterion", criterionTask);
@@ -119,48 +146,56 @@ public class FindSequence extends DataWindowAssistantI {
 			firstChar = 0;
 			firstTaxon = 0;
 			seekAll("No instances found");
-   	 		
+
 		}
-    	 	else if (checker.compare(this.getClass(), "Finds sequence",null, commandName, "findSequenceAgain")) {
-    			if (criterionTask instanceof FindSequenceCriterionG)
-    				seek("No more instances found");
-    			else
-    				discreetAlert("Find Sequence Again is not applicable to the sequence finder you are currently using.  The sequence finder can be chosen under Edit>Find Sequence>");
+		else if (checker.compare(this.getClass(), "Finds sequence",null, commandName, "findSequenceAgain")) {
+			if (criterionTask instanceof FindSequenceCriterionG)
+				seek("No more instances found");
+			else
+				discreetAlert("Find Sequence Again is not applicable to the sequence finder you are currently using.  The sequence finder can be chosen under Edit>Find Sequence>");
 		}
-    	 	else if (checker.compare(this.getClass(), "Copies sequence without tabs",null, commandName, "copySequence")) {
-				StringBuffer sb = new StringBuffer(100);
-				table.copyIt(sb, false, false, true);
+		else if (checker.compare(this.getClass(), "Copies sequence without tabs",null, commandName, "copySequence")) {
+			StringBuffer sb = new StringBuffer(100);
+			table.copyIt(sb, false, false, true);
+			Clipboard clip = Toolkit.getDefaultToolkit().getSystemClipboard();
+			StringSelection ss = new StringSelection(sb.toString());
+			clip.setContents(ss, ss);
+		}
+		else if (checker.compare(this.getClass(), "Copies sequence as FASTA",null, commandName, "copyFASTASequence")) {
+			StringBuffer sb = new StringBuffer(100);
+			if (selectedSequencesIntoStringBuffer(sb)) {
 				Clipboard clip = Toolkit.getDefaultToolkit().getSystemClipboard();
 				StringSelection ss = new StringSelection(sb.toString());
 				clip.setContents(ss, ss);
+			}
 		}
-   	 	else
-    	 		return  super.doCommand(commandName, arguments, checker);
+		else
+			return  super.doCommand(commandName, arguments, checker);
 		return null;
-   	
+
 	}
-	
+
 	void seekAll(String failureMessage){
-			if (criterionTask == null)
-				return;
-			MesquiteInteger charFound = new MesquiteInteger(0);
-			MesquiteInteger length = new MesquiteInteger();
-			MesquiteInteger taxonFound = new MesquiteInteger(0);
-  	 		table.deselectAll();
-  	 		int numFound = 0;
-   	 		while (((FindSequenceCriterionG)criterionTask).findNext(data, table, charFound, length, taxonFound)){
-   	 			numFound++;
-				table.setFocusedSequence(charFound.getValue(), charFound.getValue() + length.getValue(), taxonFound.getValue());
-   	 			charFound.increment();
-   	 		}
-   	 		if (numFound==0) {
-   	 			alert(failureMessage);
-   	 		}
-   	 		else if (numFound > 1)
-   	 			logln(Integer.toString(numFound) + " instances found.");
-   	 		else logln("One instance found.");
-			table.repaintAll();
- 	}
+		if (criterionTask == null)
+			return;
+		MesquiteInteger charFound = new MesquiteInteger(0);
+		MesquiteInteger length = new MesquiteInteger();
+		MesquiteInteger taxonFound = new MesquiteInteger(0);
+		table.deselectAll();
+		int numFound = 0;
+		while (((FindSequenceCriterionG)criterionTask).findNext(data, table, charFound, length, taxonFound)){
+			numFound++;
+			table.setFocusedSequence(charFound.getValue(), charFound.getValue() + length.getValue(), taxonFound.getValue());
+			charFound.increment();
+		}
+		if (numFound==0) {
+			alert(failureMessage);
+		}
+		else if (numFound > 1)
+			logln(Integer.toString(numFound) + " instances found.");
+		else logln("One instance found.");
+		table.repaintAll();
+	}
 	void seek(String failureMessage){
 			if (criterionTask == null)
 				return;
