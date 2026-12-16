@@ -212,6 +212,9 @@ boolean alreadyDisposed = false;
 	public Class getDutyClass(){
 		return dutyClass;
 	}
+	public void removeShortcut(){
+		this.shortcut = null;
+	}
 	public void setShortcut(int shortcut){
 		this.shortcut = new MesquiteInteger(shortcut);
 	}

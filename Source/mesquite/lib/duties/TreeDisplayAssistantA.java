@@ -24,7 +24,7 @@ public abstract class TreeDisplayAssistantA extends TreeDisplayAssistantAD  {
  		return "Analysis Assistant for Tree Display";
    	 }
    	 public String[] getDefaultModule() {
-   	 	return new String[] {"#TreeLegendMaker", "#TraceCharacterHistory"};
+   	 	return new String[] {"#TreeLegendMaker", "#TraceCharacterHistory", "#Thicket"};
    	 }
 
 }
