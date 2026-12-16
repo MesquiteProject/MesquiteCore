@@ -83,6 +83,7 @@ import mesquite.lib.tree.TreeDisplayExtra;
 import mesquite.lib.tree.TreeDisplayExtraMW;
 import mesquite.lib.tree.TreeDisplayHolder;
 import mesquite.lib.tree.TreeVector;
+import mesquite.lib.tree.TreeWindowWShowTree;
 import mesquite.lib.ui.InfoBar;
 import mesquite.lib.ui.Legend;
 import mesquite.lib.ui.MQPanel;
@@ -102,7 +103,7 @@ import mesquite.lib.ui.Priority0;
 import mesquite.trees.BasicTreeWindowCoord.BasicTreeWindowCoord;
 
 /* ======================================================================== */
-public class MultiTreeWindowMaker extends FileAssistantT implements TreeDisplayHolder, TreeDisplayActive, TreeVectorHolder, Pausable {
+public class MultiTreeWindowMaker extends FileAssistantT implements TreeDisplayHolder, TreeDisplayActive, TreeVectorHolder, TreeWindowWShowTree, Pausable {
 	public void getEmployeeNeeds(){  //This gets called on startup to harvest information; override this and inside, call registerEmployeeNeed
 		EmployeeNeed e = registerEmployeeNeed(DrawTreeCoordinator.class, getName() + "  needs a module to coordinate tree drawing.",
 				"This is arranged automatically");
@@ -224,6 +225,22 @@ public class MultiTreeWindowMaker extends FileAssistantT implements TreeDisplayH
 		return null;
 	}
 
+	/* ................................................................................................................. */
+	/** because TreeWindowWShowTree */
+  	 public void showTree(int whichTree){
+  	 	  if (multiTreeWindow == null)
+  	 	  	return;
+  	 	multiTreeWindow.setFirstTree(whichTree);
+   	 }
+ 	/* ................................................................................................................. */
+ 	/** because TreeWindowWShowTree */
+ 	 public int getNumTreesShowable(){
+ 	  if (multiTreeWindow == null)
+ 	  	return 0;
+ 	  	return multiTreeWindow.getNumTrees();
+  	 }
+
+  	/* ................................................................................................................. */
 
 	public void employeeQuit(MesquiteModule m){
 		if (m == treeDrawCoordTask)
@@ -965,6 +982,12 @@ class MultiTreeWindow extends MesquiteWindow implements KeyListener, Commandable
 					legend.adjustLocation();
 				}
 			}
+	}
+	/*.................................................................................................................*/
+	public int getNumTrees(){
+		if (treeSourceTask == null)
+		return 0;
+		return treeSourceTask.getNumberOfTrees(taxa);
 	}
 	/*.................................................................................................................*/
 	void setFirstTree(int treeNum){

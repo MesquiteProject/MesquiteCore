@@ -141,6 +141,7 @@ import mesquite.lib.tree.TreeDrawing;
 import mesquite.lib.tree.TreeReference;
 import mesquite.lib.tree.TreeTool;
 import mesquite.lib.tree.TreeVector;
+import mesquite.lib.tree.TreeWindowWShowTree;
 import mesquite.lib.ui.ClosablePanel;
 import mesquite.lib.ui.ClosablePanelContainer;
 import mesquite.lib.ui.ColorDistribution;
@@ -174,7 +175,7 @@ import mesquite.trees.BranchPropertiesList.BranchPropertiesList;
 import mesquite.trees.lib.TreeInfoExtraPanel;
 
 /** Makes and manages a Tree Window for tree editing and visualization */
-public class BasicTreeWindowMaker extends TreeWindowMaker implements CommandableOwner, TreeContext, TreeDisplayActive, TreeDisplayHolder, TreeVectorHolder, Pausable {
+public class BasicTreeWindowMaker extends TreeWindowMaker implements CommandableOwner, TreeContext, TreeDisplayActive, TreeDisplayHolder, TreeVectorHolder, TreeWindowWShowTree, Pausable {
 
 	public String getName() {
 		return "Tree Window";
@@ -981,6 +982,20 @@ public class BasicTreeWindowMaker extends TreeWindowMaker implements Commandable
 		return treeSourceTask;
 	}
 
+	/* ................................................................................................................. */
+	/** because TreeWindowWShowTree */
+  	 public void showTree(int whichTree){
+  		goToTreeNumber(whichTree);
+   	 }
+ 	/* ................................................................................................................. */
+ 	/** because TreeWindowWShowTree */
+ 	 public int getNumTreesShowable(){
+ 	  if (basicTreeWindow == null)
+ 	  	return 0;
+ 	  	return basicTreeWindow.getNumTrees();
+  	 }
+
+ 	/* ................................................................................................................. */
 	/* ................................................................................................................. */
 	private void makeTreeWindow(Taxa taxa) {
 		incrementMenuResetSuppression();
@@ -3961,6 +3976,12 @@ class BasicTreeWindow extends MesquiteWindow implements Fittable, MesquiteListen
 	}
 
 	/* ................................................................................................................. */
+	/* ................................................................................................................. */
+	public int getNumTrees() {
+		if (treeSourceTask == null)
+		return 0;
+		return treeSourceTask.getNumberOfTrees(taxa);
+	}
 	public Tree incrementTreeNumber() {
 		int numTrees = treeSourceTask.getNumberOfTrees(taxa);
 		if (currentTreeNumber + 1 >= numTrees)
