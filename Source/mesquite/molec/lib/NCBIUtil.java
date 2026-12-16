@@ -21,6 +21,14 @@ import java.util.Iterator;
 import java.util.List;
 
 import org.dom4j.Element;
+import java.net.URI;
+import java.net.URLEncoder;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import mesquite.categ.lib.DNAData;
 import mesquite.categ.lib.MolecularData;
@@ -1075,7 +1083,105 @@ public class NCBIUtil {
 		}
 		return null;
 	}
+	/*.................................................................................................................*/
+	   /**
+     * Submits the sequence to NCBI and extracts the Request ID (RID).
+     */
+    public static String submitBlastQuery(HttpClient httpClient, String sequence, String program, String database) throws Exception {
+        String formBody = "CMD=Put"
+                + "&PROGRAM=" + URLEncoder.encode(program, StandardCharsets.UTF_8)
+                + "&DATABASE=" + URLEncoder.encode(database, StandardCharsets.UTF_8)
+                + "&QUERY=" + URLEncoder.encode(sequence, StandardCharsets.UTF_8);
 
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(BLAST_URL))
+                .header("Content-Type", "application/x-www-form-urlencoded")
+                .POST(HttpRequest.BodyPublishers.ofString(formBody))
+                .build();
+
+        HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+        
+        // Extract RID from the HTML response comments (e.g., "RID = ABC123XYZ")
+        Pattern ridPattern = Pattern.compile("RID = ([A-Z0-9]+)");
+        Matcher matcher = ridPattern.matcher(response.body());
+        
+        if (matcher.find()) {
+            return matcher.group(1);
+        } else {
+            throw new RuntimeException("Failed to retrieve RID from NCBI response.");
+        }
+    }
+
+	/*.................................................................................................................*/
+    /**
+     * Polls NCBI until the job status is READY, then returns the formatted output.
+     */
+    public static String pollForResults(HttpClient httpClient, String rid) throws Exception {
+        String statusUrl = BLAST_URL + "?CMD=Get&FORMAT_OBJECT=SearchInfo&RID=" + rid;
+        
+        while (true) {
+            // NCBI usage policy requires waiting at least 10 seconds between status checks
+            Thread.sleep(10000); 
+            System.out.println("Checking status...");
+
+            HttpRequest statusRequest = HttpRequest.newBuilder()
+                    .uri(URI.create(statusUrl))
+                    .GET()
+                    .build();
+
+            String statusBody = httpClient.send(statusRequest, HttpResponse.BodyHandlers.ofString()).body();
+
+            if (statusBody.contains("Status=WAITING")) {
+                continue;
+            } else if (statusBody.contains("Status=FAILED")) {
+                throw new RuntimeException("BLAST search failed on NCBI servers.");
+            } else if (statusBody.contains("Status=UNKNOWN")) {
+                throw new RuntimeException("BLAST search expired or RID is unknown.");
+            } else if (statusBody.contains("Status=READY")) {
+                System.out.println("Search complete! Fetching results...");
+                break;
+            }
+        }
+
+        // Retrieve the final results (FORMAT_TYPE can be XML, Text, JSON2, or Tabular)
+        String resultUrl = BLAST_URL + "?CMD=Get&FORMAT_TYPE=XML&RID=" + rid;
+        HttpRequest resultRequest = HttpRequest.newBuilder()
+                .uri(URI.create(resultUrl))
+                .GET()
+                .build();
+
+        return httpClient.send(resultRequest, HttpResponse.BodyHandlers.ofString()).body();
+    }
+    private static final String BLAST_URL = "https://nih.gov";
+
+	/*.................................................................................................................*/
+	public static void blastForMatchesNEW(String blastType, String sequenceName, String sequence, boolean isNucleotides, int numHits, int maxTime, double eValueCutoff, int wordSize, StringBuffer blastResponse){
+		StringBuffer report = new StringBuffer();
+		String searchString = NCBIUtil.getBlastPutQueryURL(blastType, isNucleotides, sequenceName, new StringBuffer(sequence),numHits, eValueCutoff, wordSize, report);
+
+		if (!StringUtil.blank(searchString)) {
+		    HttpClient httpClient = HttpClient.newHttpClient();
+			MesquiteTimer timer = new MesquiteTimer();
+			timer.start(); 
+			try {
+		        try {
+		            System.out.println("Submitting sequence to NCBI BLAST...");
+		            String rid = submitBlastQuery(httpClient, sequence, "blastn", "nt");
+		            System.out.println("Job submitted. Request ID (RID): " + rid);
+
+		            String results = pollForResults(httpClient, rid);
+		           blastResponse.append(results);
+		        } catch (Exception e) {
+		            e.printStackTrace();
+		        }
+			}
+			catch (Exception e) {
+				MesquiteMessage.println("Connection error");
+			}
+			timer.end();
+		}
+
+	}
 	/*.................................................................................................................*/
 	public static void blastForMatches(String blastType, String sequenceName, String sequence, boolean isNucleotides, int numHits, int maxTime, double eValueCutoff, int wordSize, StringBuffer blastResponse){
 		StringBuffer report = new StringBuffer();

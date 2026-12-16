@@ -28,6 +28,8 @@ public class BLASTResults {
 	protected int hitStartMatch[];
 	protected int hitEndMatch[];
 	protected boolean hitReversed[];
+	protected int hitNumberIdenticalBases[];
+	protected int hitAlignmentLength[];
 	
 	protected String databaseName;
 
@@ -59,6 +61,8 @@ public class BLASTResults {
 		hitStartMatch= new int[maxHits];
 		hitEndMatch= new int[maxHits];
 		hitReversed= new boolean[maxHits];
+		hitNumberIdenticalBases= new int[maxHits];
+		hitAlignmentLength= new int[maxHits];
 
 		zeroArrays();
 	}
@@ -77,6 +81,8 @@ public class BLASTResults {
 			hitStartMatch[i]=0;
 			hitEndMatch[i]=0;
 			hitReversed[i]=false;
+			hitNumberIdenticalBases[i]=0;
+			hitAlignmentLength[i]=0;
 		}
 	}
 	public String getDatabaseName() {
@@ -110,7 +116,28 @@ public class BLASTResults {
 	public void setHitEndMatch(int value, int index) {
 		this.hitEndMatch[index] = value;
 	}
-	public boolean getHitReversed(int index) {
+	public int getHitAlignmentLength(int index) {
+		return hitAlignmentLength[index];
+	}
+	public void setHitAlignmentLength(int value, int index) {
+		this.hitAlignmentLength[index] = value;
+	}
+	public int getHitNumberIdenticalBases(int index) {
+		return hitNumberIdenticalBases[index];
+	}
+	public void setHitNumberIdenticalBases(int value, int index) {
+		this.hitNumberIdenticalBases[index] = value;
+	}
+	public String getHitPercentIdentityAsString(int index) {
+		if (hitAlignmentLength[index]!=0) {
+			double percent = 100*(hitNumberIdenticalBases[index])/hitAlignmentLength[index];
+			return ""+MesquiteDouble.toStringDigitsSpecified(percent, 2, false);
+		}
+		return "0";
+	}
+
+	
+public boolean getHitReversed(int index) {
 		return hitReversed[index];
 	}
 	public void setHitReversed(boolean value, int index) {
@@ -397,8 +424,8 @@ public class BLASTResults {
 										setHitStartMatch(MesquiteInteger.fromString(Hsp.elementText("Hsp_hit-from")),numHits);
 										setHitEndMatch(MesquiteInteger.fromString(Hsp.elementText("Hsp_hit-to")),numHits);
 										setHitReversed(hitEndMatch[numHits]<hitStartMatch[numHits],numHits);
-											
-										
+										setHitAlignmentLength(MesquiteInteger.fromString(Hsp.elementText("Hsp_align-len")),numHits);
+										setHitNumberIdenticalBases(MesquiteInteger.fromString(Hsp.elementText("Hsp_identity")),numHits);
 
 										if (storeSequences)
 											setSequence(Hsp.elementText("Hsp_hseq"), numHits);
