@@ -994,7 +994,21 @@ public class BasicTreeWindowMaker extends TreeWindowMaker implements Commandable
  	  	return 0;
  	  	return basicTreeWindow.getNumTrees();
   	 }
-
+  	/* ................................................................................................................. */
+  	/** because TreeWindowWShowTree */
+  	 public int getFirstTreeShown(){
+  	 	  if (basicTreeWindow == null)
+  	 	  	return -1;
+ 		 return basicTreeWindow.currentTreeNumber;
+  	 }
+  	/* ................................................................................................................. */
+  	/** because TreeWindowWShowTree */
+  	 public int getLastTreeShown(){
+ 	 	  if (basicTreeWindow == null)
+ 	  	 	  	return -1;
+ 	 		 return basicTreeWindow.currentTreeNumber;
+ 	 }
+   	/* ................................................................................................................. */
  	/* ................................................................................................................. */
 	/* ................................................................................................................. */
 	private void makeTreeWindow(Taxa taxa) {
@@ -1314,7 +1328,7 @@ class BasicTreeWindow extends MesquiteWindow implements Fittable, MesquiteListen
 	static int editedTreeMODE = CHANGE_TREE_WITH_SOURCE; //only this now; user must choose Recover Edited Tree if they want it back. Less confusing.
 	 */
 	boolean usingDefaultTree = false;
-	private int currentTreeNumber = 0;
+	int currentTreeNumber = 0;
 	// MesquiteMenuItemSpec sizeItem;
 	static int numWindows = 0;
 	private int windowNum = 0;

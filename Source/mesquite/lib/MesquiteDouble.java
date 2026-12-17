@@ -1300,6 +1300,15 @@ public class MesquiteDouble implements Listable, Nameable {
   		catch (NullPointerException e){}
   		return impossible;
 	}
+	static String NUMBER_CHARACTERS = "0123456789.-+Ee?";
+	public static boolean hasNonNumberCharacters(String str){
+		if (str == null)
+			return false;
+		for (int i = 0; i<str.length(); i++)
+			if (NUMBER_CHARACTERS.indexOf(str.charAt(i))<0)
+				return true;
+		return false;
+	}
 	
 	public static boolean isNumber(String str) {
 	    if (StringUtil.blank(str)) {

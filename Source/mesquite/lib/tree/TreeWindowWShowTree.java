@@ -15,10 +15,15 @@ package mesquite.lib.tree;
 
 import java.awt.Graphics;
 
+import mesquite.lib.taxa.Taxa;
+
 
 public interface TreeWindowWShowTree    {
    	 public void showTree(int whichTree);
    	 public int getNumTreesShowable();
+   	 public int getFirstTreeShown();
+   	 public int getLastTreeShown();
+   	 public Taxa getTaxa();
 }
 
 

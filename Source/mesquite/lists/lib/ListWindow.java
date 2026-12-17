@@ -911,7 +911,19 @@ public abstract class ListWindow extends TableWindow implements KeyListener, Mes
 	boolean compare(boolean greaterThan, String one, String two){
 		if (one == null || two == null)
 			return false;
-		double dOne = MesquiteDouble.fromString(one);
+/*    try {
+	    	double dOne = Double.parseDouble(one);
+			double dTwo = Double.parseDouble(two);
+				if (greaterThan && (dTwo<dOne))
+					return true;
+				if (!greaterThan && (dTwo>dOne))
+					return true;
+				return false;
+	    } catch (NumberFormatException e) {
+	    }
+	    /**/
+		if (!MesquiteDouble.hasNonNumberCharacters(one) && !!MesquiteDouble.hasNonNumberCharacters(two)){
+			double dOne = MesquiteDouble.fromString(one);
 		double dTwo = MesquiteDouble.fromString(two);
 		if (MesquiteDouble.isCombinable(dOne) && MesquiteDouble.isCombinable(dTwo)) {
 			if (greaterThan && (dTwo<dOne))
@@ -920,6 +932,8 @@ public abstract class ListWindow extends TableWindow implements KeyListener, Mes
 				return true;
 			return false;
 		}
+		}
+		/**/
 		int order = collator.compare(one, two);
 		if ((order == 1 && greaterThan) ||(order == -1 && !greaterThan))
 			return true;

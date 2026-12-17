@@ -163,7 +163,7 @@ public class MultiTreeWindowMaker extends FileAssistantT implements TreeDisplayH
 		MesquiteSubmenuSpec matrixConnectionsSM = addSubmenu(null, "Marks for Linked Matrices");
 		addCheckMenuItemToSubmenu(null, matrixConnectionsSM, "Toggle \"\\\\\" if Tips or Linked Sequence Marked with Strikeout", new MesquiteCommand("toggleLinkedStrikeout", this), showLinkedStrikeout);
 		addCheckMenuItemToSubmenu(null, matrixConnectionsSM, "Toggle \"∅\" if No Sequence in Linked Matrix", new MesquiteCommand("toggleLinkedNull", this), showLinkedNull);
-		
+
 		// =====================================================================
 		return true;
 	}
@@ -227,20 +227,42 @@ public class MultiTreeWindowMaker extends FileAssistantT implements TreeDisplayH
 
 	/* ................................................................................................................. */
 	/** because TreeWindowWShowTree */
-  	 public void showTree(int whichTree){
-  	 	  if (multiTreeWindow == null)
-  	 	  	return;
-  	 	multiTreeWindow.setFirstTree(whichTree);
-   	 }
- 	/* ................................................................................................................. */
- 	/** because TreeWindowWShowTree */
- 	 public int getNumTreesShowable(){
- 	  if (multiTreeWindow == null)
- 	  	return 0;
- 	  	return multiTreeWindow.getNumTrees();
-  	 }
-
-  	/* ................................................................................................................. */
+	public void showTree(int whichTree){
+		if (multiTreeWindow == null)
+			return;
+		multiTreeWindow.setFirstTree(whichTree, true);
+	}
+	/* ................................................................................................................. */
+	/** because TreeWindowWShowTree */
+	public int getNumTreesShowable(){
+		if (multiTreeWindow == null)
+			return 0;
+		return multiTreeWindow.getNumTrees();
+	}
+	/* ................................................................................................................. */
+	/** because TreeWindowWShowTree */
+	public int getFirstTreeShown(){
+		if (multiTreeWindow == null)
+			return -1;
+		return multiTreeWindow.firstTree;
+	}
+	/* ................................................................................................................. */
+	/** because TreeWindowWShowTree */
+	public int getLastTreeShown(){
+		if (multiTreeWindow == null)
+			return -1;
+		int f = multiTreeWindow.firstTree;
+		int last = f + multiTreeWindow.numColumns *multiTreeWindow.numRows - 1;
+		if (last>multiTreeWindow.getNumTrees())
+			last = multiTreeWindow.getNumTrees()-1;
+		return last;
+	}
+	/* ................................................................................................................. */
+	/** because TreeWindowWShowTree */
+	public Taxa getTaxa(){
+		return taxa;
+	}
+	/* ................................................................................................................. */
 
 	public void employeeQuit(MesquiteModule m){
 		if (m == treeDrawCoordTask)
@@ -986,12 +1008,16 @@ class MultiTreeWindow extends MesquiteWindow implements KeyListener, Commandable
 	/*.................................................................................................................*/
 	public int getNumTrees(){
 		if (treeSourceTask == null)
-		return 0;
+			return 0;
 		return treeSourceTask.getNumberOfTrees(taxa);
 	}
-	/*.................................................................................................................*/
-	void setFirstTree(int treeNum){
+void setFirstTree(int treeNum){
+	setFirstTree(treeNum, false);
+}
+/*.................................................................................................................*/
+	void setFirstTree(int treeNum, boolean setScroll){
 		sizeDisplays(false);
+		
 		firstTree = treeNum;
 		trees.removeAllElements(false);
 		for (int itree=0; itree<(maxDisplays); itree++) { //Debugg.println: this should not do max, but current number. Redo this if # displays changes
@@ -1016,7 +1042,9 @@ class MultiTreeWindow extends MesquiteWindow implements KeyListener, Commandable
 				treeDisplays[itree].setVisible(false);
 			}
 		}
-
+		if (setScroll){
+			treeScroll.setValue(firstTree); 
+		}
 		sizeDisplays(false);
 	}
 	/*.................................................................................................................*/
@@ -1336,7 +1364,7 @@ class MTWExtra extends TreeDisplayExtra implements Commandable, TreeDisplayExtra
 			for (int d = tree.firstDaughterOfNode(node); tree.nodeExists(d); d = tree.nextSisterOfNode(d)) 
 				deleteDataOutsideClade(tree, d, targetNode, data);
 	}
-/*.................................................................................................................*/
+	/*.................................................................................................................*/
 	public Object doCommand(String commandName, String arguments, CommandChecker checker) {
 		if (checker.compare(this.getClass(), "Shows linked matrix", null, commandName, "showLinkedMatrix")) {
 			MesquiteTree myTree = (MesquiteTree)treeDisplay.getTree();

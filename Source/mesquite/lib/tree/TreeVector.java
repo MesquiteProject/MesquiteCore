@@ -205,6 +205,7 @@ public class TreeVector extends ListableVector implements Trees, Commandable, Id
 		boolean success = super.swapParts(first, second, notify);
 		if (resetNumbers)
 			resetAssignedNumbers();
+		checksumsTFNeedRecalculation = true;
 		return success;
 	}
 	/*...........................................................*/
@@ -216,6 +217,7 @@ public class TreeVector extends ListableVector implements Trees, Commandable, Id
 		boolean success =  super.moveParts(starting, num, justAfter);
 		if (resetNumbers)
 			resetAssignedNumbers();
+		checksumsTFNeedRecalculation = true;
 		return success;
 	}
 	/*.................................................................................................................*/
@@ -227,6 +229,7 @@ public class TreeVector extends ListableVector implements Trees, Commandable, Id
 			((Listened)obj).addListener(this);
 		}
 		resetAssignedNumbers();
+		checksumsTFNeedRecalculation = true;
 		if (notify)
 			notifyListeners(this, new Notification(MesquiteListener.PARTS_ADDED, new int[] {size()-2,1}));
 	}
@@ -238,6 +241,7 @@ public class TreeVector extends ListableVector implements Trees, Commandable, Id
 			((Listened)obj).addListener(this);
 		}
 		resetAssignedNumbers();
+		checksumsTFNeedRecalculation = true;
 		if (notify)
 			notifyListeners(this, new Notification(MesquiteListener.PARTS_ADDED, new int[] {index,1}));
 	}
@@ -251,6 +255,7 @@ public class TreeVector extends ListableVector implements Trees, Commandable, Id
 			((Listened)obj).removeListener(this);
 		}
 		resetAssignedNumbers();
+		checksumsTFNeedRecalculation = true;
 		if (notify)
 			notifyListeners(this, new Notification(MesquiteListener.PARTS_DELETED));
 	}
@@ -265,6 +270,7 @@ public class TreeVector extends ListableVector implements Trees, Commandable, Id
 			((Listened)obj).removeListener(this);
 		}
 		resetAssignedNumbers();
+		checksumsTFNeedRecalculation = true;
 		if (notify)
 			notifyListeners(this, new Notification(MesquiteListener.PARTS_DELETED));
 	}
@@ -276,6 +282,7 @@ public class TreeVector extends ListableVector implements Trees, Commandable, Id
 			}
 
 		}
+		checksumsTFNeedRecalculation = true;
 		super.removeAllElements(notify);
 	}
 	public void replaceElement(Listable old, Listable replacement, boolean notify) {
@@ -291,6 +298,7 @@ public class TreeVector extends ListableVector implements Trees, Commandable, Id
 			((Listened)replacement).removeListener(this);
 		}
 		resetAssignedNumbers();
+		checksumsTFNeedRecalculation = true;
 		if (notify)
 			notifyListeners(this, new Notification(MesquiteListener.PARTS_CHANGED));
 	}
