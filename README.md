@@ -41,6 +41,7 @@ You will likely have to click away the plea to donate money. "Later"?
 
 3.     **Find the MesquiteCore repository on GitHub**. Do that by selecting GitHub in the dialog that comes up (a), then type MesquiteCore and hit Search. You should see it having found the MesquiteProject/MesquiteCore (b).  
   (a) <img src="./MDImages/01clone1GitHub.png" width = "410">
+  
   (b) <img src="./MDImages/01clone2MesquiteCore.png" width = "410">
 
 4.     The next dialog is Branch Selection. touch Deselect All and then choose "development":  
