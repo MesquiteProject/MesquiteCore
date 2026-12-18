@@ -1,0 +1,5 @@
+../../Mesquite-Zephyr/Mesquite_Folder
+../../Chromaseq/Mesquite_Folder
+../../Cartographer/Mesquite_Folder
+../../Mesquite_On_Deck/Mesquite_Folder
+../../TreeSetVis/Mesquite_Folder
