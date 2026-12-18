@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mesquite>
+  <externalCommunication version="1">
+    <appinfo>
+      <appname>MUSCLE</appname>
+      <appvariant>v3</appvariant>
+      <compiledas>macos.x86</compiledas>
+      <path>Contents/MacOS/muscle</path>
+      <version>3.8.31</version>
+      <URL>https://github.com/rcedgar/muscle</URL>
+      <licenseURL>
+      https://www.gnu.org/licenses/gpl-3.0.txt
+      </licenseURL>
+    </appinfo>
+  </externalCommunication>
+</mesquite>

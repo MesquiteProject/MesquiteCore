@@ -3,32 +3,75 @@ package mesquite.externalCommunication.AppHarvester;
 import java.io.File;
 import java.util.Vector;
 
+import mesquite.Mesquite;
 import mesquite.externalCommunication.lib.AppInformationFile;
 import mesquite.externalCommunication.lib.AppUser;
 import mesquite.lib.CommandChecker;
+import mesquite.lib.Debugg;
 import mesquite.lib.ListableVector;
 import mesquite.lib.MesquiteFile;
+import mesquite.lib.MesquiteModule;
 import mesquite.lib.MesquiteString;
 import mesquite.lib.MesquiteTrunk;
+import mesquite.lib.StringArray;
 import mesquite.lib.StringUtil;
 import mesquite.lib.duties.MesquiteInit;
 
 public class AppHarvester extends MesquiteInit {
 	static public Vector appInformationFileVector;
 	static public ListableVector primaryPrefs = new ListableVector();
+	StringBuffer details = new StringBuffer();
 
 	public boolean startJob(String arguments, Object condition, boolean hiredByName) {
 		loadPreferences();
-		harvestApps();
+		StringBuffer incompReport = new StringBuffer();
+		details.append("Apps loading from " + MesquiteTrunk.appsDirectory + "\n");
+		harvestApps(MesquiteTrunk.appsDirectory, incompReport);
+		if (MesquiteFile.fileExists(MesquiteModule.getRootPath() + MesquiteModule.classpathsFileName)){
+			String[] classPathsFileMF = MesquiteFile.getFileContentsAsStrings(MesquiteModule.getRootPath() + MesquiteModule.classpathsFileName);
+			if (classPathsFileMF != null){
+				for (int i = 0; i<classPathsFileMF.length; i++){
+					String line = Mesquite.correctClassPath(classPathsFileMF[i]);
+					if (!StringUtil.blank(line) && !line.startsWith("#")){
+						String mPath = MesquiteFile.composePath(MesquiteModule.getRootPath(), line) ; //here you pass the ith thing in the list
+						String appsPath = 	MesquiteFile.composePath(mPath, "apps");
+						details.append("Apps loading from " + appsPath + "\n");
+						harvestApps(appsPath, incompReport);
+						}
+				}
+		}
+		}
+		reviewApps();
 		addMenuItem(MesquiteTrunk.helpMenu, "Helper Apps", makeCommand("showDetails", this));
 		return true;
 	}
+	/*
+				String[] classPathsFileMF = null; 
+				if (MesquiteFile.fileExists(MesquiteModule.getRootPath() + MesquiteModule.classpathsFileName)){
+					classPathsFileMF = MesquiteFile.getFileContentsAsStrings(MesquiteModule.getRootPath() + MesquiteModule.classpathsFileName);
+					addModulesAtPaths(MesquiteModule.getRootPath(), classPathsFileMF);
+				}
+	void addModulesAtPaths(String relativeTo, String[] pathsFileContents){
+		if (pathsFileContents == null)return;
+		for (int i = 0; i<pathsFileContents.length; i++){
+			String line = Mesquite.correctClassPath(pathsFileContents[i]);
+			if (!StringUtil.blank(line) && !line.startsWith("#")){
+				String path = MesquiteFile.composePath(relativeTo, line) ; //here you pass the ith thing in the list
+				ClassLoader loader = getClassLoaderForDirectory(path, "");
+				mesquite.logln("\n\nAdditional modules loaded from " + path);
+				getModules(loader, "mesquite", path+ MesquiteFile.fileSeparator  + "mesquite", "", 0, null, false, true);  //do the directories in config
+			}
+		}
+
+
+	}
+
+	 * */
 
 	public void endJob(){
 		storePreferences();
 		super.endJob();
 	}
-	StringBuffer details = new StringBuffer();
 	/*.................................................................................................................*/
 	public Object doCommand(String commandName, String arguments, CommandChecker checker) {
 		if (checker.compare(this.getClass(), "Shows details of what apps are loaded.", null, commandName, "showDetails")) {
@@ -40,116 +83,109 @@ public class AppHarvester extends MesquiteInit {
 	}
 
 	/*.................................................................................................................*/
-	public void harvestApps(){
-		String appsDirPath = MesquiteFile.getPathWithSingleSeparatorAtEnd(MesquiteTrunk.appsDirectory);
+	public void harvestApps(String appsDirectoryPath, StringBuffer incompReport){
+		String appsDirPath = MesquiteFile.getPathWithSingleSeparatorAtEnd(appsDirectoryPath);
 		File appsDir = new File(appsDirPath);
 		StringBuffer sb = new StringBuffer();
-		StringBuffer incompReport = new StringBuffer();
-		if (appsDir.exists() && appsDir.isDirectory()) {
+		if (!appsDir.exists() || !appsDir.isDirectory()) 
+			return;
+		if (appInformationFileVector == null)
 			appInformationFileVector = new Vector();
-			String[] appsFiles = appsDir.list();
-			//StringArray.sort(nameRulesList);
-			int countIncomp = 0;
-			//Harvesting all compatible apps
-			int countFound = 0;
-			for (int i=0; i<appsFiles.length; i++) {
-				if (appsFiles[i]!=null && appsFiles[i].endsWith("app")&& !appsFiles[i].startsWith(".")) {
-					String appFilePath = appsDirPath + MesquiteFile.fileSeparator + appsFiles[i];
-					AppInformationFile appInfoFile = new AppInformationFile(appsFiles[i]);
-					boolean success = appInfoFile.processAppInfoFile();
-					if (success) {
-						countFound++;
-						if (compatible(appInfoFile)) {
-							appInformationFileVector.addElement(appInfoFile);
-							if (countFound-countIncomp==1)
-								sb.append("Loaded from apps folder: "); 
-							sb.append("  "+ appInfoFile.getAppName() + " (" + appInfoFile.getVersion() + ");");
-							details.append("Loaded "+ appInfoFile.getAppName() + " from " + appsFiles[i]+", version " + appInfoFile.getVersion() + "\n");
-						}
-						else {
-							incompReport.append("— INCOMPATIBLE: "+ appInfoFile.getAppName() + " from " + appsFiles[i]+", version " + appInfoFile.getVersion() + " (compiledAs: " + appInfoFile.getCompiledAs() + ")\n");
-							countIncomp++;
-						}
+		String[] appsFiles = appsDir.list();
+		int countIncomp = 0;
 
+		//====== Harvesting all compatible apps =======
+		int countFound = 0;
+		for (int i=0; i<appsFiles.length; i++) {
+			if (appsFiles[i]!=null && appsFiles[i].endsWith("app")&& !appsFiles[i].startsWith(".")) {
+				String appFilePath = appsDirPath + appsFiles[i];
+				//String appFilePath = appsDirPath + MesquiteFile.fileSeparator + appsFiles[i];
+				AppInformationFile appInfoFile = new AppInformationFile(appsDirPath, appsFiles[i]);
+				boolean success = appInfoFile.processAppInfoFile();
+				if (success) {
+					countFound++;
+					if (compatible(appInfoFile)) {
+						appInformationFileVector.addElement(appInfoFile);
+						if (countFound-countIncomp==1)
+							sb.append("Loaded from apps folder: "); 
+						sb.append("  "+ appInfoFile.getAppName() + " (" + appInfoFile.getVersion() + ");");
+						details.append("Loaded "+ appInfoFile.getAppName() + " from " + appsFiles[i]+", version " + appInfoFile.getVersion() + "\n");
 					}
-				}
-			}
-			if (countFound-countIncomp>0)
-				sb.append("\n");
-			if (countIncomp>0){
-				if (countIncomp>1){
-					sb.append("(" + countIncomp + " incompatible apps");
-					details.append("\n" + countIncomp + " apps were found that were ");
-				}
-				else if (countIncomp==1){
-					sb.append("(" + countIncomp + " incompatible app");
-					details.append("\n" + countIncomp + " app was found that was ");
-				};
-				sb.append(" found, not loaded.)\n");
-				details.append("incompatible with the processor or operating system, and not loaded.\n");
-			}
-			details.append(incompReport + "\n");
-			if (MesquiteTrunk.debugMode)
-				logln(incompReport.toString());
-			//Filters to remove redundant apps
-			int numApps = appInformationFileVector.size();
-			AppInformationFile appInfoFile;
-			boolean someSetAsSecondary = false;
-
-			//For macOS or windows on aarch64, delete x86 if aarch64 is available
-			if ((MesquiteTrunk.isMacOSX() ||MesquiteTrunk.isWindows()) && MesquiteTrunk.isAarch64()){ 
-				for (int iv=numApps-1; iv>=0; iv--) {
-					appInfoFile = (AppInformationFile)(appInformationFileVector.elementAt(iv));
-					String programName = appInfoFile.getAppName();
-
-					int numAarch64 = getNumAppsForProgram(programName, "aarch64", false);
-					int numUniv = getNumAppsForProgram(programName, "univ", false);
-					if (numAarch64>0 || numUniv >0) {
-						String compiledAs = appInfoFile.getCompiledAs();
-						String arch = StringUtil.getLastItem(compiledAs, ".");
-						if (MesquiteTrunk.isX86(arch)) { //there is an aarch64 or universal version available, but this is x86; delete it
-							appInfoFile.setPrimary(false);
-							//	appInformationFileVector.removeElement(appInfoFile);
-							someSetAsSecondary = true;
-							/*	if (MesquiteTrunk.isMacOSX())
-								details.append("— x86 version of " + programName + " set as secondary choice because an Apple Silicon version is available.\n");
-							else 
-								details.append("— x86 version of " + programName + " set as secondary choice because an Arm64 version is available.\n");
-							 */
-						}
+					else {
+						incompReport.append("— INCOMPATIBLE: "+ appInfoFile.getAppName() + " from " + appsFiles[i]+", version " + appInfoFile.getVersion() + " (compiledAs: " + appInfoFile.getCompiledAs() + ")\n");
+						countIncomp++;
 					}
 
 				}
 			}
+		}
 
-			numApps = appInformationFileVector.size();
+
+		//====== Adding to report of issues found =======
+		if (countFound-countIncomp>0)
+			sb.append("\n");
+		if (countIncomp>0){
+			if (countIncomp>1){
+				sb.append("(" + countIncomp + " incompatible apps");
+				details.append("\n" + countIncomp + " apps were found that were ");
+			}
+			else if (countIncomp==1){
+				sb.append("(" + countIncomp + " incompatible app");
+				details.append("\n" + countIncomp + " app was found that was ");
+			};
+			sb.append(" found, not loaded.)\n");
+			details.append("incompatible with the processor or operating system, and not loaded.\n");
+		}
+		details.append(incompReport + "\n");
+		if (MesquiteTrunk.debugMode)
+			logln(incompReport.toString());
+		if (countFound>0)
+			sb.append("For more details about apps in apps folder, choose Helper Apps from the Help menu.");
+		logln(sb.toString());
+	}
+public void reviewApps(){
+		//========= Filters to remove redundant apps, set primary===========
+		int numApps = appInformationFileVector.size();
+		AppInformationFile appInfoFile;
+
+		//For macOS or windows on aarch64, delete x86 if aarch64 is available
+		if ((MesquiteTrunk.isMacOSX() ||MesquiteTrunk.isWindows()) && MesquiteTrunk.isAarch64()){ 
 			for (int iv=numApps-1; iv>=0; iv--) {
 				appInfoFile = (AppInformationFile)(appInformationFileVector.elementAt(iv));
 				String programName = appInfoFile.getAppName();
-				int numComp = getNumAppsForProgram(programName, true);
-				if (numComp>1) {
-					//details.append("— Ignored extra app of " + programName+ " (in " + appInfoFile.getAppNameWithinAppsDirectory() + "). Only the first will be used.\n");
-					someSetAsSecondary = true;
-					appInfoFile.setPrimary(false);
-					//	appInformationFileVector.removeElement(appInfoFile);
+
+				int numAarch64 = getNumAppsForProgram(programName, "aarch64", false);
+				int numUniv = getNumAppsForProgram(programName, "univ", false);
+				if (numAarch64>0 || numUniv >0) {
+					String compiledAs = appInfoFile.getCompiledAs();
+					String arch = StringUtil.getLastItem(compiledAs, ".");
+					if (MesquiteTrunk.isX86(arch)) { //there is an aarch64 or universal version available, but this is x86; delete it
+						appInfoFile.setPrimary(false);
+					}
 				}
 
 			}
-			//if (someSetAsSecondary)
-			//	sb.append("Mesquite found multiple versions of a built-in app because other copies were available. If you prefer to use the ignored version, please make sure that only the version you want to use is in the apps folder in Mesquite_Folder.\n");
-			if (countFound>0)
-				sb.append("For more details about apps in apps folder, choose Helper Apps from the Help menu.");
-			//AppInformationFile.setAppInformationFileVector(appInformationFileVector);
 		}
+
+		numApps = appInformationFileVector.size();
+		for (int iv=numApps-1; iv>=0; iv--) {
+			appInfoFile = (AppInformationFile)(appInformationFileVector.elementAt(iv));
+			String programName = appInfoFile.getAppName();
+			int numComp = getNumAppsForProgram(programName, true);
+			if (numComp>1) {
+				appInfoFile.setPrimary(false);
+			}
+
+		}
+
 
 		//now, impose the preferences on the app list
 		for (int i =0; i< primaryPrefs.size(); i++){
 			MesquiteString ms = (MesquiteString)primaryPrefs.elementAt(i);
-			AppInformationFile appInfoFile = getAppInfoFile(ms.getName(), ms.getValue());
-			setAsPrimary(ms.getName(), appInfoFile, false);
+			AppInformationFile aIF = getAppInfoFile(ms.getName(), ms.getValue());
+			setAsPrimary(ms.getName(), aIF, false);
 		}
 
-		logln(sb.toString());
 	}
 
 	private boolean compatible(AppInformationFile appInfoFile) {

@@ -49,10 +49,10 @@ You will likely have to click away the plea to donate money. "Later"?
 
 5.     The next dialog is **setting up the project**. Here, you can indicate in which directory you download the source:  
 <img src="./MDImages/01clone4projectSetup.png" width = "510"> 
-By default, at least on macOS, the download directory is set to a **_git_** directory in your your user directory. If you want it to be in the workspace, choose that folder instead. Note: if you leave the source in git, then workspace will look empty, but it's not. There are hidden files.
+By default, at least on macOS, the download directory is set to a **_git_** directory in your your user directory. If you want it to be in the workspace, choose that folder instead. Note: if you leave the source in git, the workspace will look empty, but it's not. There are hidden files.
 
 6.     This will download the source! However, you are still in the Git perspective. It's easier to work in the Java perspective. At upper right, you will see two little icons:  
-<img src="./MDImages/02perspectives.png" width = "40"> Touch the one with the J to go to the Java perspective, which will look approximate like this:  
+<img src="./MDImages/02perspectives.png" width = "64">  Touch the one with the J to go to the Java perspective, which will look approximate like this:  
 <img src="./MDImages/03JavaPerspective.png" width = "610"> 
 There are many things you might want to do now, like rearrange this view by dragging parts, changing the source view to Hierarchical, etc., but we won't deal with this now.
 

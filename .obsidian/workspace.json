@@ -189,6 +189,17 @@
   },
   "active": "5a4f36baaaad9c74",
   "lastOpenFiles": [
+    "Mesquite_Folder/apps/trimal-1.5-macos-x86.app/Contents/Resources/appinfo.xml",
+    "Mesquite_Folder/apps/trimal-1.5-macos-x86.app/Contents/_CodeSignature/CodeResources",
+    "Mesquite_Folder/apps/trimal-1.5-macos-x86.app/Contents/MacOS/trimal",
+    "Mesquite_Folder/apps/trimal-1.5-macos-x86.app/Contents/_CodeSignature",
+    "Mesquite_Folder/apps/trimal-1.5-macos-x86.app/Contents/Resources",
+    "Mesquite_Folder/apps/trimal-1.5-macos-x86.app/Contents/MacOS",
+    "Mesquite_Folder/apps/trimal-1.5-macos-x86.app/Contents/Info.plist",
+    "Mesquite_Folder/apps/trimal-1.5-macos-x86.app/Contents/CodeResources",
+    "Mesquite_Folder/apps/trimal-1.5-macos-x86.app/Contents",
+    "Mesquite_Folder/apps/trimal-1.5-macos-x86.app",
+    "Mesquite_Folder/apps/trimal-1.5-macos-aarch64.app/Contents/Resources/appinfo.xml",
     "MDImages/06Pull.png",
     "Pasted image 20261216203137.png",
     "MDImages/01clone2MesquiteCore.png",
@@ -200,17 +211,6 @@
     "MDImages/04RunConfig2.png",
     "MDImages/05CloneZ.png",
     "MDImages/04RunConfigF.png",
-    "MDImages/04RunConfigE.png",
-    "MDImages",
-    "untitled folder",
-    "Welcome.md",
-    "Resources/images/simplification",
-    "Resources/images/banner.psd.zip",
-    "Resources/images/colors/3",
-    "Resources/images/colors/2",
-    "Resources/images/colors/1",
-    "Resources/images/colors/0",
-    "Resources/images/colors",
-    "Resources/images/mesquite.psd.zip"
+    "Welcome.md"
   ]
 }
