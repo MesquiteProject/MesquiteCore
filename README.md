@@ -40,8 +40,8 @@ You will likely have to click away the plea to donate money. "Later"?
 2.     Ask to **clone the MesquiteCore repository**. When the Git perspective first opens, it will offer (toward upper left) to Clone a Git Repository. To get to the next step, you can do that. If you don't, you can always clone a repository using this icon: ![[05CloneZ.png|28]]
 
 3.     **Find the MesquiteCore repository on GitHub**. Do that by selecting GitHub in the dialog that comes up (a), then type MesquiteCore and hit Search. You should see it having found the MesquiteProject/MesquiteCore (b).  
-(a) <img src="./MDImages/01clone1GitHub.png" width = "410">
-(b) <img src="./MDImages/01clone2MesquiteCore.png" width = "410">
+(a) <img src="./MDImages/01clone1GitHub.png" width = "410" style="display: block; margin: 0 auto;">
+(b) <img src="./MDImages/01clone2MesquiteCore.png" width = "410" style="display: block; margin: 0 auto;">
 
 4.     The next dialog is Branch Selection. touch Deselect All and then choose "development":  
 ![394](MDImages/01clone3development.png)
