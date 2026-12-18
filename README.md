@@ -5,7 +5,7 @@
 Mesquite is a modular system for data management and analysis in phylogenetics and evolutionary biology. This is the repository for its core modules. Mesquite's general documentation is at [www.mesquiteproject.org](https://www.mesquiteproject.org).
 
 ### Installation: Release version
-To install the pre-compiled stable current release of Mesquite, use the Releases link at right.
+To install the pre-compiled stable current release of Mesquite, use the [Releases](https://github.com/MesquiteProject/MesquiteCore/releases) link at right.
 
 ### Installation: Development version
 Here are instructions to download and use the active development version of Mesquite. 
