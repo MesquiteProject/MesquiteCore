@@ -93,9 +93,9 @@ Given the number of classes in Mesquite, you will probably want to switch the La
 Zephyr and other special-purpose packages are not in the MesquiteCore repository. Instead they are other repositories.
 
 To install them, you need to do the same cloning process as before, steps 2, 3, 4, 5 above. The repositories can be found by searching GitHub in the dialog using these terms:
-•	**Zephyr package**: search for Mesquite-Zephyr. Use the development branch.
-•	**Chromaseq package**: search for Chromaseq. Use the development branch.
-•	**Cartographer package**: [what to search for?]
+•	**Zephyr package**: search for **Mesquite-Zephyr**. Use the development branch.
+•	**Chromaseq package**: search for **MesquiteProject/Chromaseq**. Use the development branch.
+•	**Cartographer package**: search for **MesquiteProject/Cartographer**.
 •	**Soga and Secateur packages** (for introgression and pruning of paralogies etc., respectively): search for **Mesquite_On_Deck**. Use the development branch.
 
 After you've done the cloning, you will see in the Java perspective that there are new projects for each of these packages.
