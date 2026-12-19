@@ -24,10 +24,10 @@ Install Java SE Development Kit (JDK), the latest long term support release, whi
 #### Install Eclipse
 Go to [https://www.eclipse.org/downloads/packages/](https://www.eclipse.org/downloads/packages/)
 Your goal is to install the **_Eclipse IDE for Java Developers_**. You could either
-·      Download the Eclipse installer appropriate for OS
-·      Start the installer, then select Eclipse IDE for java Developers, install
+- Download the Eclipse installer appropriate for OS,
+- start the installer, then select Eclipse IDE for Java Developers, then install,
 Or
-·      directly download the Eclipse IDE.
+-  directly download the Eclipse IDE.
 
 #### Preparing the workspace in Eclipse
 You might have Launched Eclipse straight from the installation process. Or, you might have launched the app itself. 
@@ -37,7 +37,7 @@ You will likely have to click away the plea to donate money. "Later"?
 
 1.     **Set up a Git perspective**. Eclipse has many perspectives, which are like workrooms in which you can do things. To set up the Git perspective, choose Window>Perspective>Open Perspective>Git.  
   
-2.     Ask to **clone the MesquiteCore repository**. When the Git perspective first opens, it will offer (toward upper left) to Clone a Git Repository. To get to the next step, you can do that. If you don't, you can always clone a repository using this icon: ![[05CloneZ.png|28]]
+2.     Ask to **clone the MesquiteCore repository**. When the Git perspective first opens, it will offer (toward upper left) to Clone a Git Repository. To get to the next step, you can do that. If you don't, you can always clone a repository using this icon: ![](05CloneZ.png)
 
 3.     **Find the MesquiteCore repository on GitHub**. Do that by selecting GitHub in the dialog that comes up (a), then type MesquiteCore and hit Search. You should see it having found the MesquiteProject/MesquiteCore (b).  
   (a) <img src="./MDImages/01clone1GitHub.png" width = "510">
@@ -61,9 +61,10 @@ And then touch on the icon ![](MDImages/04RunConfig2.png)at upper left that is a
 
 8.     Change the name of the configuration to Mesquite (this is optional, but why not?). <img src="./MDImages/04RunConfigB.png" width = "510"> 
 
-9.     **Set the Main class**. With the Main tab still selected, touch Search under Main class. <img src="./MDImages/04RunConfigB2.png" width = "510">   
+9.     **Set the Main class**. With the Main tab still selected, touch Search under Main class.
+ <img src="./MDImages/04RunConfigB2.png" width = "510">   
 You will see Select Main Type. Choose "Mesquite - mesquite".
-<img src="./MDImages/04RunConfigE.png" width = "280"> 
+ <img src="./MDImages/04RunConfigE.png" width = "280"> 
 
 10.  If you are running Windows: In order to make file opening function properly, go to the Arguments tab, and add the following text into the VM arguments textbox:  
      `-Dmesquite.lib.noconsoleinput=true`
