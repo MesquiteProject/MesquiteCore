@@ -552,10 +552,11 @@ public class MultiTreeWindowMaker extends FileAssistantT implements TreeDisplayH
 		int branchFound = findBranch(treeDisplay, x, y);
 		int taxonFound = findTaxon(treeDisplay, x, y);
 
-		if (MesquiteEvent.rightClick(modifiers)){
+		/*if (MesquiteEvent.rightClick(modifiers)){
 			showTreePopup(x, y, treeDisplay, branchFound); 
 			return true;
 		}
+		*/
 		if (treeDisplay.getExtras() != null) {
 			Enumeration e = treeDisplay.getExtras().elements();
 			while (e.hasMoreElements()) {
