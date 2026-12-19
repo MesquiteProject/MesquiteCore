@@ -1373,12 +1373,14 @@ class MTWExtra extends TreeDisplayExtra implements Commandable, TreeDisplayExtra
 	public Object doCommand(String commandName, String arguments, CommandChecker checker) {
 		if (checker.compare(this.getClass(), "Shows linked matrix", null, commandName, "showLinkedMatrix")) {
 			MesquiteTree myTree = (MesquiteTree)treeDisplay.getTree();
+			Parser parser = new Parser(arguments);
+			String location = parser.getFirstToken();
 			int where = module.whereLinkedMatrixShown;
-			if (arguments == null || arguments.equals("in"))
+			if (arguments == null || location.equals("in"))
 				where = 0;
-			else if (arguments.equalsIgnoreCase("tile"))
+			else if (location.equalsIgnoreCase("tile"))
 				where = 1;
-			else if (arguments.equalsIgnoreCase("poppedOut"))
+			else if (location.equalsIgnoreCase("poppedOut"))
 				where = 2;
 
 			CharacterData data = myTree.findLinkedMatrix(module.getProject());
@@ -1391,11 +1393,13 @@ class MTWExtra extends TreeDisplayExtra implements Commandable, TreeDisplayExtra
 		}
 		else if (checker.compare(this.getClass(), "Shows tree in regular tree window", null, commandName, "showInTreeWindow")) {
 			int where = 0;
-			if (arguments == null || arguments.equals("in"))
+			Parser parser = new Parser(arguments);
+			String location = parser.getFirstToken();
+			if (arguments == null || location.equals("in"))
 				where = 0;
-			else if (arguments.equalsIgnoreCase("tile"))
+			else if (location.equalsIgnoreCase("tile"))
 				where = 1;
-			else if (arguments.equalsIgnoreCase("poppedOut"))
+			else if (location.equalsIgnoreCase("poppedOut"))
 				where = 2;
 			showTreeInWindow(where);
 			return null;

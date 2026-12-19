@@ -24,6 +24,7 @@ import mesquite.lib.MesquiteModule;
 import mesquite.lib.MesquiteProject;
 import mesquite.lib.MesquiteThread;
 import mesquite.lib.Notification;
+import mesquite.lib.Parser;
 import mesquite.lib.Puppeteer;
 import mesquite.lib.Snapshot;
 import mesquite.lib.duties.DataWindowMaker;
@@ -120,11 +121,13 @@ public class ShowLinkedMatrixMachine implements Commandable  {
 	public Object doCommand(String commandName, String arguments, CommandChecker checker) {
 		if (checker.compare(this.getClass(), "Shows linked matrix", null, commandName, "showLinkedMatrix")) {
 			int where = 0;
-			if (arguments == null || arguments.equals("in"))
+			Parser parser = new Parser(arguments);
+			String location = parser.getFirstToken();
+			if (arguments == null || location.equals("in"))
 				where = 0;
-			else if (arguments.equalsIgnoreCase("tile"))
+			else if (location.equalsIgnoreCase("tile"))
 				where = 1;
-			else if (arguments.equalsIgnoreCase("poppedOut"))
+			else if (location.equalsIgnoreCase("poppedOut"))
 				where = 2;
 
 			CharacterData data = myTree.findLinkedMatrix(module.getProject());
