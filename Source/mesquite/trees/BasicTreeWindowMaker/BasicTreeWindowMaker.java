@@ -1558,6 +1558,7 @@ class BasicTreeWindow extends MesquiteWindow implements Fittable, MesquiteListen
 
 		MesquiteSubmenuSpec matrixConnectionsSM = ownerModule.addSubmenu(null, "Matrix Connections");
 		ownerModule.addItemToSubmenu(null, matrixConnectionsSM, "Linked Matrix:", null);
+		//"[3=beside, 1=tile, 0=separate, 2 = popped, -1 = turn off]"
 		ownerModule.addItemToSubmenu(null, matrixConnectionsSM, "— Show Beside Tree (not editable)", new MesquiteCommand("showLinkedMatrix", "3", ownerModule));
 		ownerModule.addItemToSubmenu(null, matrixConnectionsSM, "— Show in Separate Tile", new MesquiteCommand("showLinkedMatrix", "1", ownerModule)); //1 in machine
 		ownerModule.addItemToSubmenu(null, matrixConnectionsSM, "— Show in Separate Window", new MesquiteCommand("showLinkedMatrix", "0", ownerModule)); //0 in machine
@@ -1819,14 +1820,15 @@ class BasicTreeWindow extends MesquiteWindow implements Fittable, MesquiteListen
 	}
 
 	/* ................................................................................................................. */
-	int linkedMatrixShown = -1;
-	void showLinkedMatrix(int where, boolean commandRequest){ //record where, turn off previous, etc.
+	int whereLinkedMatrixShown = -1;
+	//3=beside, 1=tile, 0=separate, 2 = popped, -1 = turn off
+	void showLinkedMatrix(int whereToShow, boolean warnIfNoMatrixLinked){ //record where, turn off previous, etc.
 		if (tree == null){
 			return;
 		}
-		if (where <0){
-			if (linkedMatrixShown>=0){
-				if (linkedMatrixShown<3)
+		if (whereToShow <0){ //turn off
+			if (whereLinkedMatrixShown>=0){
+				if (whereLinkedMatrixShown<3)
 					showLinkedMatrixMachine.hideMatrix();
 				else {
 					MesquiteModule sotitw = ownerModule.findEmployeeWithName("#ShowMatrixInTreeWindow");
@@ -1835,31 +1837,31 @@ class BasicTreeWindow extends MesquiteWindow implements Fittable, MesquiteListen
 			}
 			return;
 		}
-		if (where == 3){
-			if (linkedMatrixShown != where && linkedMatrixShown >=0)
+		if (whereToShow == 3){ //beside tree
+			if (whereLinkedMatrixShown != whereToShow && whereLinkedMatrixShown >=0)
 				showLinkedMatrixMachine.hideMatrix();
-			linkedMatrixShown = 3;
+			whereLinkedMatrixShown = 3;
 			MesquiteModule sotitw = ownerModule.findEmployeeWithName("#ShowMatrixInTreeWindow");
 			if (sotitw != null) sotitw.doCommand("showLinkedMatrix", "0", CommandChecker.defaultChecker);
 			return;
 		}
+		//In other MesquiteWindow, either 0 = separate, 1 = tile, 2 = popped
 		CharacterData data = tree.findLinkedMatrix(ownerModule.getProject());
 		if (data == null){
-			if (commandRequest)
+			if (warnIfNoMatrixLinked)
 				ownerModule.discreetAlert("There is no matrix linked to the tree. A matrix is linked to the tree if they share the same name, or if Mesquite embedded the link when it coordinated the tree's inference.");
 			return;
 		}
-		if (linkedMatrixShown != where && linkedMatrixShown >=0){
-			if (linkedMatrixShown<3)
+		if (whereLinkedMatrixShown != whereToShow && whereLinkedMatrixShown >=0){
+			if (whereLinkedMatrixShown<3)
 				showLinkedMatrixMachine.hideMatrix();
 			else {
 				MesquiteModule sotitw = ownerModule.findEmployeeWithName("#ShowMatrixInTreeWindow");
 				if (sotitw != null) sotitw.doCommand("showLinkedMatrix", "-1", CommandChecker.defaultChecker);
 			}
 		}
-
-		linkedMatrixShown = where;
-		showLinkedMatrixMachine.showMatrix(data, where);
+		whereLinkedMatrixShown = whereToShow;
+		showLinkedMatrixMachine.showMatrix(data, whereToShow);
 	}
 	/* ................................................................................................................. */
 	public String searchData(String s, MesquiteString commandResult) {
@@ -4069,7 +4071,7 @@ class BasicTreeWindow extends MesquiteWindow implements Fittable, MesquiteListen
 		treeAnnotationShown = true;
 		resetBaseExplanation();
 		checkPanelPositionsLegal();
-		showLinkedMatrix(linkedMatrixShown, false);
+		showLinkedMatrix(whereLinkedMatrixShown, false);
 		return t;
 	}
 

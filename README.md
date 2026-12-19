@@ -117,8 +117,8 @@ The file classpaths.txt needs to contain a line for each other package to be lin
       - Mesquite_Folder 
 
 then the classpaths.txt file should contain these two lines:
-  `../../Mesquite-Zephyr/Mesquite_Folder`
-  `../../Mesquite_On_Deck/Mesquite_Folder`
+- `../../Mesquite-Zephyr/Mesquite_Folder`
+- `../../Mesquite_On_Deck/Mesquite_Folder`
 
 The Eclipse copy of Mesquite sees the word from within MesquiteCore/Mesquite_Folder. The first line tells Mesquite to go up one directory (into MesquiteCore), then again (into git), then dive into Mesquite-Zephyr, and then into Mesquite_Folder, in order to find more modules. The second says the same for Mesquite_On_Deck. The next time Mesquite starts, it should be able to find Zephyr and On Deck.
 

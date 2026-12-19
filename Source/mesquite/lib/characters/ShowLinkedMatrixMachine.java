@@ -103,6 +103,10 @@ public class ShowLinkedMatrixMachine implements Commandable  {
 			matrixWindowModule = (DataWindowMaker)mb;		
 		}
 	}
+	
+	public boolean isDataWindowActive(){
+		return matrixWindowModule != null && !matrixWindowModule.isDoomed();
+	}
 	/*---------------------------------------------------------------*/
 	public void hideMatrix() {
 		if (matrixWindowModule == null || matrixWindowModule.isDoomed()) {		}

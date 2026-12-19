@@ -63,6 +63,7 @@ import mesquite.lib.Pausable;
 import mesquite.lib.Puppeteer;
 import mesquite.lib.Snapshot;
 import mesquite.lib.characters.CharacterData;
+import mesquite.lib.characters.ShowLinkedMatrixMachine;
 import mesquite.lib.characters.TaxaInfo;
 import mesquite.lib.duties.DataWindowMaker;
 import mesquite.lib.duties.DrawNamesTreeDisplay;
@@ -125,6 +126,8 @@ public class MultiTreeWindowMaker extends FileAssistantT implements TreeDisplayH
 	MesquiteModule sepTreeWindowMaker = null;
 	MesquiteBoolean showLinkedStrikeout = new MesquiteBoolean(true);
 	MesquiteBoolean showLinkedNull = new MesquiteBoolean(true);
+	int whereLinkedMatrixShown = -1;
+	ShowLinkedMatrixMachine showLinkedMatrixMachine;
 
 	/*.................................................................................................................*/
 	public boolean startJob(String arguments, Object condition, boolean hiredByName) {
@@ -163,6 +166,7 @@ public class MultiTreeWindowMaker extends FileAssistantT implements TreeDisplayH
 		MesquiteSubmenuSpec matrixConnectionsSM = addSubmenu(null, "Marks for Linked Matrices");
 		addCheckMenuItemToSubmenu(null, matrixConnectionsSM, "Toggle \"\\\\\" if Tips or Linked Sequence Marked with Strikeout", new MesquiteCommand("toggleLinkedStrikeout", this), showLinkedStrikeout);
 		addCheckMenuItemToSubmenu(null, matrixConnectionsSM, "Toggle \"∅\" if No Sequence in Linked Matrix", new MesquiteCommand("toggleLinkedNull", this), showLinkedNull);
+		showLinkedMatrixMachine = new ShowLinkedMatrixMachine(this);
 
 		// =====================================================================
 		return true;
@@ -1292,11 +1296,11 @@ class MTWExtra extends TreeDisplayExtra implements Commandable, TreeDisplayExtra
 			popup.add(whereWindowSubmenu);			
 		}
 		if (data != null) {
-			if (activeDataWindow())
+			if (module.showLinkedMatrixMachine.isDataWindowActive())
 				popup.addItem("Show Linked Matrix", module, new MesquiteCommand("showLinkedMatrix", this), "continue");
 			else {
 				MesquiteMenu whereWindowSubmenu = new MesquiteMenu("Show Linked Matrix");
-				MesquiteMenuItem mmi = new MesquiteMenuItem("In Window", module, new MesquiteCommand("showLinkedMatrix", this), "in");
+				MesquiteMenuItem mmi = new MesquiteMenuItem("In Full Window", module, new MesquiteCommand("showLinkedMatrix", this), "in");
 				whereWindowSubmenu.add(mmi);
 				mmi = new MesquiteMenuItem("In Separate Tile", module, new MesquiteCommand("showLinkedMatrix", this), "tile");
 				whereWindowSubmenu.add(mmi);
@@ -1368,7 +1372,7 @@ class MTWExtra extends TreeDisplayExtra implements Commandable, TreeDisplayExtra
 	public Object doCommand(String commandName, String arguments, CommandChecker checker) {
 		if (checker.compare(this.getClass(), "Shows linked matrix", null, commandName, "showLinkedMatrix")) {
 			MesquiteTree myTree = (MesquiteTree)treeDisplay.getTree();
-			int where = 0;
+			int where = module.whereLinkedMatrixShown;
 			if (arguments == null || arguments.equals("in"))
 				where = 0;
 			else if (arguments.equalsIgnoreCase("tile"))
@@ -1380,7 +1384,8 @@ class MTWExtra extends TreeDisplayExtra implements Commandable, TreeDisplayExtra
 			if (data == null)
 				module.logln("Sorry; no matrix linked to the tree has been found");
 			else
-				showMatrix(data, where);
+				showLinkedMatrix(where, false);
+			//1=tile, 0=separate, 2 = popped, -1 = turn off
 			return null;
 		}
 		else if (checker.compare(this.getClass(), "Shows tree in regular tree window", null, commandName, "showInTreeWindow")) {
@@ -1412,7 +1417,8 @@ class MTWExtra extends TreeDisplayExtra implements Commandable, TreeDisplayExtra
 				MesquiteTree myTree = (MesquiteTree)treeDisplay.getTree();
 				CharacterData data = myTree.findLinkedMatrix(module.getProject());
 				if (data != null){
-					showMatrix(data, 1);
+					showLinkedMatrix(module.whereLinkedMatrixShown, false);
+					//1=tile, 0=separate, 2 = popped, -1 = turn off 
 					data.showRow(taxon, true, false, module.previousMatrixWindowMaker);
 				}
 			}
@@ -1595,51 +1601,28 @@ class MTWExtra extends TreeDisplayExtra implements Commandable, TreeDisplayExtra
 		}
 		return null;
 	}
-	/*---------------------------------------------------------------*/
-	boolean activeDataWindow(){
-		return module.previousMatrixWindowMaker != null && !module.previousMatrixWindowMaker.isDoomed();
-	}
-	/*---------------------------------------------------------------*/
-	public void showMatrix(CharacterData data, int where) {
-		MesquiteModule bdwC = module.findNearestColleagueWithDuty(BasicDataWindowCoord.class);
-		MesquiteProject proj = module.getProject();
-		int imNext = proj.getMatrixNumber(data);
-		if (!activeDataWindow()){
-			MesquiteModule mb = (MesquiteModule)bdwC.doCommand("showExtraDataWindow", Integer.toString(imNext));
-			MesquiteWindow mw = mb.containerOfModule();
-			if (where == 1)
-				mw.doCommand("toggleTileOutWindow","true", CommandChecker.defaultChecker);
-			else if (where == 2)
-				mw.doCommand("togglePopOutWindow","true", CommandChecker.defaultChecker);
-			module.previousMatrixWindowMaker = (DataWindowMaker)mb;		
-
+	/* ................................................................................................................. */
+	//1=tile, 0=separate, 2 = popped, -1 = turn off
+	void showLinkedMatrix(int whereToShow, boolean warnIfNoMatrixLinked){ //record where, turn off previous, etc.
+		MesquiteTree tree = ((MesquiteTree)treeDisplay.getTree());
+		if (whereToShow <0){ //turn off
+			if (module.whereLinkedMatrixShown>=0) //currently on
+				module.showLinkedMatrixMachine.hideMatrix();
+			return;
 		}
-		else {
-			if (module.previousMatrixWindowMaker.getCharacterData() == data){
-				if (module.previousMatrixWindowMaker.getModuleWindow() !=null) {
-					module.previousMatrixWindowMaker.getModuleWindow().setVisible(true);
-					module.previousMatrixWindowMaker.getModuleWindow().setShowExplanation(true);
-					module.previousMatrixWindowMaker.getModuleWindow().toFront();
-					return;
-				}
-			}
-			CommandRecord previous = MesquiteThread.getCurrentCommandRecord();
-			CommandRecord record = new CommandRecord(true);
-			MesquiteThread.setCurrentCommandRecord(record);
-			MesquiteModule mb = (MesquiteModule)bdwC.doCommand("showExtraDataWindow", Integer.toString(imNext));
-			String cloneCommand =  Snapshot.getSnapshotCommands(module.previousMatrixWindowMaker, null, "");
-			Puppeteer p = new Puppeteer(module.previousMatrixWindowMaker);
-			MesquiteInteger pos = new MesquiteInteger(0);
-			MesquiteModule.incrementMenuResetSuppression();	
-			Object obj = p.sendCommands(mb, cloneCommand, pos, "", false, null,CommandChecker.defaultChecker);
-			MesquiteModule.decrementMenuResetSuppression();	
-			MesquiteThread.setCurrentCommandRecord(previous);
-			MesquiteWindow oldWindow = module.previousMatrixWindowMaker.containerOfModule();
-			oldWindow.doCommand("closeWindow","true", CommandChecker.defaultChecker);
-			module.previousMatrixWindowMaker = (DataWindowMaker)mb;		
+		//In other MesquiteWindow, either 0 = separate, 1 = tile, 2 = popped
+		CharacterData data = tree.findLinkedMatrix(ownerModule.getProject());
+		if (data == null){
+			if (warnIfNoMatrixLinked)
+				ownerModule.discreetAlert("There is no matrix linked to the tree. A matrix is linked to the tree if they share the same name, or if Mesquite embedded the link when it coordinated the tree's inference.");
+			return;
 		}
-		module.multiTreeWindow.toFront();
+		if (module.whereLinkedMatrixShown != whereToShow && module.whereLinkedMatrixShown >=0) //hide where it is
+			module.showLinkedMatrixMachine.hideMatrix();
+		module.whereLinkedMatrixShown = whereToShow;
+		module.showLinkedMatrixMachine.showMatrix(data, whereToShow);
 	}
+	
 	/*---------------------------------------------------------------*/
 	boolean activeTreeWindow(){
 		return module.sepTreeWindowMaker != null && !module.sepTreeWindowMaker.isDoomed();
