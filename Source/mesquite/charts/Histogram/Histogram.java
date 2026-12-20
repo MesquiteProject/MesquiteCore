@@ -21,6 +21,7 @@ import java.util.Enumeration;
 import java.util.Vector;
 
 import mesquite.lib.CommandChecker;
+import mesquite.lib.Debugg;
 import mesquite.lib.EmployeeNeed;
 import mesquite.lib.EmployeeVector;
 import mesquite.lib.ListableVector;
@@ -1081,7 +1082,7 @@ x axis can represent different things (items, values, values by category) it is 
 		return useMode==NATIVE;
 	}
 	/* ---------------------------------- */
-	private int findIntervalOfX(MesquiteNumber valueX, MesquiteChart chart){
+	private int findIntervalOfX(MesquiteNumber valueX, MesquiteChart chart, boolean useIntegralMultipleofUnit){
 		if (useMode == NATIVE || (useMode ==NUM_INTERVALS && numIntervalsSet == 0) || (useMode ==WIDTH_INTERVALS && intervalSize == 0)) {
 			return -1; //intervals don't exist
 		}
@@ -1100,7 +1101,7 @@ x axis can represent different things (items, values, values by category) it is 
 			return whichInterval;
 		}
 		else if (useMode ==WIDTH_INTERVALS) {
-			return valueX.findInterval(chart.getAxisMinimumX(), new MesquiteNumber(intervalSize), true);
+			return valueX.findInterval(chart.getMinimumX(), new MesquiteNumber(intervalSize), useIntegralMultipleofUnit);
 		}
 		return -1;
 	}
@@ -1130,7 +1131,7 @@ x axis can represent different things (items, values, values by category) it is 
 			pixelToX(xPixel+markerWidth, chart, xMax);
 			return xMax;
 		}
-		int i = findIntervalOfX(x, chart);
+		int i = findIntervalOfX(x, chart, true);
 		if (i<0)
 			return null;
 		double xMin = chart.getMinimumX().getDoubleValue();
@@ -1147,7 +1148,7 @@ x axis can represent different things (items, values, values by category) it is 
 			pixelToX(xPixel, chart, xMax);
 			return xMax;
 		}
-		int i = findIntervalOfX(x, chart);
+		int i = findIntervalOfX(x, chart, true);
 		if (i<0)
 			return null;
 		double xMin = chart.getMinimumX().getDoubleValue();
@@ -1162,7 +1163,7 @@ x axis can represent different things (items, values, values by category) it is 
 			return false;
 		}
 		if (chart.getOrientation() == 0) {  //orientation stored in chart as 0 = items by values; 1 = values by items   (y by x)
-			int interval = findIntervalOfX(x, chart);
+			int interval = findIntervalOfX(x, chart, true);
 			if (interval<0)
 				return false;
 			int[] points = findPointsInInterval (interval, chart);
@@ -1256,7 +1257,7 @@ x axis can represent different things (items, values, values by category) it is 
 			MesquiteNumber valueX= new MesquiteNumber();
 			pixelToX(xPixel, chart, valueX);
 			if (valueX.isCombinable()) 
-				return findIntervalOfX(valueX, chart);//covers all cases except edges, e.g. on right side valueX could be unassigned 
+				return findIntervalOfX(valueX, chart, false);//covers all cases except edges, e.g. on right side valueX could be unassigned 
 
 			//check to see if in last interval
 			double xIntervalWidth = getIntervalWidth(); 
@@ -1313,7 +1314,7 @@ x axis can represent different things (items, values, values by category) it is 
 		for (int i= 0; i<chart.getNumPoints(); i++) {
 			if (!xArray.isUnassigned(i)) {
 				chart.getXArray().placeValue(i, valueX);
-				if (findIntervalOfX(valueX, chart) == interval)
+				if (findIntervalOfX(valueX, chart, true) == interval)
 					count++;
 			}
 		}
@@ -1323,7 +1324,7 @@ x axis can represent different things (items, values, values by category) it is 
 			count = 0;
 			for (int i= 0; i<chart.getNumPoints(); i++) {
 				chart.getXArray().placeValue(i, valueX);
-				int fi = findIntervalOfX(valueX, chart);
+				int fi = findIntervalOfX(valueX, chart, true);
 				if (fi == interval) 
 					found[count++] = i;
 

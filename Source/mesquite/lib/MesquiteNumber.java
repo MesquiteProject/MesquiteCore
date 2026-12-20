@@ -1206,7 +1206,7 @@ public class MesquiteNumber implements Listable, Nameable, WithStringDetails{
 	public int findInterval(MesquiteNumber min, MesquiteNumber unit, boolean useIntegralMultipleofUnit) {
 		MesquiteNumber lowerBoundary = new MesquiteNumber(min);
 		if (useIntegralMultipleofUnit) {
-//			lowerBoundary.setToQuotient(unit);
+			lowerBoundary.setToQuotient(unit);
 		}
 		if (!isLessThan(lowerBoundary)) {
 			if (temp == null)
