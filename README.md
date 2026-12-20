@@ -55,6 +55,11 @@ By default, at least on macOS, the download directory is set to a *git* director
 <img src="./MDImages/03JavaPerspective.png" width = "610"> 
 There are many things you might want to do now, like rearrange this view by dragging parts, changing the source view to Hierarchical, etc., but we won't deal with this now.
 
+#### In case something goes wrong
+Gremlins and cosmic rays may cause conflicts between Eclipse/GitHub and your local file system. In the Java perspective, as shown above, the **Problems tab** may show, in addition to Warnings and Infos, Problems marked by a red X. For example, on macOS a problem may be listed indicating a failure to build because the resource .DS_Store already existed in the file system. 
+
+If you have a problem like this, the best path is to redo the download process. The gremlins may have fallen asleep, and let it work the next time. Go to the Git perspective, right-click on the offending repository, and choose Remove Repository or Delete Repository, and indicate to delete every part of it. Then, once again clone the repository using the instructions above.
+
 ***
 ### Find Mesquite_Folder, and run Mesquite!
 Go to the **MesquiteCore** folder. It will be in your workspace at step 5 above, but if you left the default place instead, it will be in yourUserDirectory/git. Inside MesquiteCore is **Mesquite_Folder**, which contains the executable Mesquite_Starter. Try making it run. Mesquite should start!
