@@ -26,7 +26,7 @@ public class AppHarvester extends MesquiteInit {
 		loadPreferences();
 		StringBuffer incompReport = new StringBuffer();
 		details.append("Apps loading from " + MesquiteTrunk.appsDirectory + "\n");
-		harvestApps(MesquiteTrunk.appsDirectory, incompReport);
+		int countFound = harvestApps(MesquiteTrunk.appsDirectory, incompReport, true);
 		if (MesquiteFile.fileExists(MesquiteModule.getRootPath() + MesquiteModule.classpathsFileName)){
 			String[] classPathsFileMF = MesquiteFile.getFileContentsAsStrings(MesquiteModule.getRootPath() + MesquiteModule.classpathsFileName);
 			if (classPathsFileMF != null){
@@ -35,12 +35,17 @@ public class AppHarvester extends MesquiteInit {
 					if (!StringUtil.blank(line) && !line.startsWith("#")){
 						String mPath = MesquiteFile.composePath(MesquiteModule.getRootPath(), line) ; //here you pass the ith thing in the list
 						String appsPath = 	MesquiteFile.composePath(mPath, "apps");
-						details.append("Apps loading from " + appsPath + "\n");
-						harvestApps(appsPath, incompReport);
+						if (MesquiteFile.fileOrDirectoryExists(appsPath)){ 
+							details.append("Apps loaded from " + appsPath + "\n");
+							countFound +=  harvestApps(appsPath, incompReport, false);
+						}
 						}
 				}
 		}
 		}
+		if (countFound>0)
+			logln("For more details about apps installed, choose Helper Apps from the Help menu.");
+
 		reviewApps();
 		addMenuItem(MesquiteTrunk.helpMenu, "Helper Apps", makeCommand("showDetails", this));
 		return true;
@@ -83,12 +88,10 @@ public class AppHarvester extends MesquiteInit {
 	}
 
 	/*.................................................................................................................*/
-	public void harvestApps(String appsDirectoryPath, StringBuffer incompReport){
+	public int harvestApps(String appsDirectoryPath, StringBuffer incompReport, boolean primaryAppsFolder){
 		String appsDirPath = MesquiteFile.getPathWithSingleSeparatorAtEnd(appsDirectoryPath);
 		File appsDir = new File(appsDirPath);
 		StringBuffer sb = new StringBuffer();
-		if (!appsDir.exists() || !appsDir.isDirectory()) 
-			return;
 		if (appInformationFileVector == null)
 			appInformationFileVector = new Vector();
 		String[] appsFiles = appsDir.list();
@@ -99,15 +102,18 @@ public class AppHarvester extends MesquiteInit {
 		for (int i=0; i<appsFiles.length; i++) {
 			if (appsFiles[i]!=null && appsFiles[i].endsWith("app")&& !appsFiles[i].startsWith(".")) {
 				String appFilePath = appsDirPath + appsFiles[i];
-				//String appFilePath = appsDirPath + MesquiteFile.fileSeparator + appsFiles[i];
 				AppInformationFile appInfoFile = new AppInformationFile(appsDirPath, appsFiles[i]);
 				boolean success = appInfoFile.processAppInfoFile();
 				if (success) {
 					countFound++;
 					if (compatible(appInfoFile)) {
 						appInformationFileVector.addElement(appInfoFile);
-						if (countFound-countIncomp==1)
-							sb.append("Loaded from apps folder: "); 
+						if (countFound-countIncomp==1){
+							if (primaryAppsFolder)
+								sb.append("Apps loaded: ");
+							else
+								sb.append("Apps loaded from " + appsDirectoryPath + ": ");
+						}
 						sb.append("  "+ appInfoFile.getAppName() + " (" + appInfoFile.getVersion() + ");");
 						details.append("Loaded "+ appInfoFile.getAppName() + " from " + appsFiles[i]+", version " + appInfoFile.getVersion() + "\n");
 					}
@@ -139,9 +145,8 @@ public class AppHarvester extends MesquiteInit {
 		details.append(incompReport + "\n");
 		if (MesquiteTrunk.debugMode)
 			logln(incompReport.toString());
-		if (countFound>0)
-			sb.append("For more details about apps in apps folder, choose Helper Apps from the Help menu.");
 		logln(sb.toString());
+		return countFound;
 	}
 public void reviewApps(){
 		//========= Filters to remove redundant apps, set primary===========
