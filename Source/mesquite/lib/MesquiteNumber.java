@@ -610,6 +610,20 @@ public class MesquiteNumber implements Listable, Nameable, WithStringDetails{
 				divideBy(toDivide.doubleValue);
 		}
 	}
+	/** Divides current value by passed value */
+	public void setToQuotient(MesquiteNumber toDivide) {
+		if (watchpoint) MesquiteMessage.printStackTrace("MesquiteNumber changed value (setToQuotient)  " + toDivide);
+		if (toDivide!=null && !toDivide.isZero()) {
+			if (toDivide.valueClass==INT)
+				setValue(intValue / toDivide.intValue);
+			else if (toDivide.valueClass == LONG) {
+				setValue(longValue / toDivide.longValue);
+			}
+			else if (toDivide.valueClass == DOUBLE) {
+				setValue(doubleValue- doubleValue % toDivide.doubleValue);
+			}
+		}
+	}
 	/*--------------------------------INEQUALITIES--------------------------*/
 	/** Determines if current value equals passed value.  If "mustBeCombinable" is true, then
 	returns false if either current value or passed value are not combinable. Otherwise, returns
@@ -1189,13 +1203,17 @@ public class MesquiteNumber implements Listable, Nameable, WithStringDetails{
 	/** this method is returns which interval the value occurs in, if the given range 
 	is cut into intervals of width "unit".
 	This is useful for graphing histograms that group into intervals. */
-	public int findInterval(MesquiteNumber min, MesquiteNumber unit) {
-		if (!isLessThan(min)) {
+	public int findInterval(MesquiteNumber min, MesquiteNumber unit, boolean useIntegralMultipleofUnit) {
+		MesquiteNumber lowerBoundary = new MesquiteNumber(min);
+		if (useIntegralMultipleofUnit) {
+//			lowerBoundary.setToQuotient(unit);
+		}
+		if (!isLessThan(lowerBoundary)) {
 			if (temp == null)
 				temp = new MesquiteNumber(this);
 			else
 				temp.setValue(this);
-			temp.subtract(min);
+			temp.subtract(lowerBoundary);
 			temp.divideBy(unit);
 			return temp.getIntValue();
 		}

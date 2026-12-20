@@ -1100,7 +1100,7 @@ x axis can represent different things (items, values, values by category) it is 
 			return whichInterval;
 		}
 		else if (useMode ==WIDTH_INTERVALS) {
-			return valueX.findInterval(chart.getMinimumX(), new MesquiteNumber(intervalSize));
+			return valueX.findInterval(chart.getAxisMinimumX(), new MesquiteNumber(intervalSize), true);
 		}
 		return -1;
 	}
@@ -1907,7 +1907,7 @@ x axis can represent different things (items, values, values by category) it is 
 				if (!chart.getXArray().isUnassigned(i) && !chart.getYArray().isUnassigned(i)) {
 					chart.getXArray().placeValue(i, valueX);
 					chart.getYArray().placeValue(i, valueY);
-					int whichInterval = valueX.findInterval(chart.getMinimumX(), nI);
+					int whichInterval = valueX.findInterval(chart.getMinimumX(), nI, true);
 					if (whichInterval < 0)
 						MesquiteMessage.warnProgrammer("Negative interval in chart; min = " + chart.getMinimumX() + "  valueX = " + valueX);
 					else {
@@ -2471,9 +2471,10 @@ x axis can represent different things (items, values, values by category) it is 
 		else if (numIntervalsUsed !=0) {
 			double xMin = chart.getMinimumX().getDoubleValue();
 			double xIntervalWidth = getIntervalWidth();
+			double lowerBoundary = xMin- xMin % xIntervalWidth;
 			for (int i= 0; i<numIntervalsUsed +1; i++) {
 				if (clump!=null && i<clump.length && clump[i]!=null && !clump[i].isUnassigned()) {
-					s.append(MesquiteDouble.toString(xIntervalWidth*i + xMin) + " to " + MesquiteDouble.toString(xIntervalWidth*(i+1)+ xMin));
+					s.append(MesquiteDouble.toString(xIntervalWidth*i + lowerBoundary) + " to " + MesquiteDouble.toString(xIntervalWidth*(i+1)+ lowerBoundary));
 					s.append(": " + MesquiteDouble.toString(clump[i].getDoubleValue()) + StringUtil.lineEnding());
 				}
 			}
