@@ -36,7 +36,7 @@ You may have to click away a plea to donate money to the Eclipse Foundation. You
 
 1.     **Set up a Git perspective**. Eclipse has many perspectives, which are like workrooms in which you can do things. To set up the Git perspective, choose Window>Perspective>Open Perspective>Git.  
   
-2.     Ask to **clone the MesquiteCore repository**. When the Git perspective first opens, it will offer (toward upper left) to Clone a Git Repository. To get to the next step, you can do that. If you don't, you can always clone a repository using this icon: ![](05CloneZ.png)
+2.     Ask to **clone the MesquiteCore repository**. When the Git perspective first opens, it will offer (toward upper left) to Clone a Git Repository. To get to the next step, you can do that. If you don't, you can always clone a repository using this icon **MISSING**: ![](05CloneZ.png)
 
 3.     **Find the MesquiteCore repository on GitHub**. Do that by selecting GitHub in the dialog that comes up (a), then type MesquiteCore and hit Search. You should see it having found the MesquiteProject/MesquiteCore (b).  
   (a) <img src="./MDImages/01clone1GitHub.png" width = "510">
@@ -48,9 +48,9 @@ You may have to click away a plea to donate money to the Eclipse Foundation. You
 
 5.     The next dialog is **setting up the project**. Here, you can indicate in which directory you download the source:  
 <img src="./MDImages/01clone4projectSetup.png" width = "510"> 
-By default, at least on macOS, the download directory is set to a *git* directory in your user directory. We recommend that you reset the directory to that of the **workspace**, using the Browse button. We recommend this so that your workspace contains everything you need, including Mesquite code, so that you can move around if needed. Note: if you leave the source in git, the workspace will look empty, but it's not. There are hidden files.
+By default, at least on macOS, the download directory is set to a *git* directory in your user directory. We **recommend** that you reset the directory to that of the **workspace**, using the Browse button. We recommend this so that your workspace contains everything you need, including Mesquite code, so that you can move it around if needed. Note: if you leave the source in git, the workspace will look empty, but it's not. There are hidden files.
 
-6.     After you hit **Finish**, you will download the source! However, you are still in the Git perspective. It's easier to work in the Java perspective. At upper right, you will see two little icons:  
+6.     After you hit **Finish**, the source code will be downloaded to your computer! However, you are still in the Git perspective. It's easier to work in the Java perspective. At upper right, you will see two little icons:  
 <img src="./MDImages/02perspectives.png" width = "64">  Touch the one with the J to go to the Java perspective, which will look approximately like this:  
 <img src="./MDImages/03JavaPerspective.png" width = "610"> 
 There are many things you might want to do now, like rearrange this view by dragging parts, changing the source view to Hierarchical, etc., but we won't deal with this now.
@@ -64,24 +64,24 @@ If you have a problem like this, the best path is to redo the download process. 
 ### Find Mesquite_Folder, and run Mesquite!
 Go to the **MesquiteCore** folder. It will be in your workspace at step 5 above, but if you left the default place instead, it will be in yourUserDirectory/git. Inside MesquiteCore is **Mesquite_Folder**, which contains the executable Mesquite_Starter. Try making it run. Mesquite should start!
 
-You may want to put the alias to Mesquite_Starter on your desktop or dock or taskbar or whatever you have. On macOS, it's a good idea to change memory allocation in the RunningOptions folder.
+You may want to put the alias to Mesquite_Starter on your desktop or dock or taskbar or whatever you have. On macOS, it's a good idea to change memory allocation in the RunningOptions folder (by changing the value listed in the Mesquite-MemoryToUse.txt file).
 
 ***
 ### Download and link extra packages
 Zephyr and other special-purpose packages are not in the MesquiteCore repository. Instead they are other repositories.
 
 To install them, you need to do the same cloning process as before, steps 2, 3, 4, 5 above. The repositories can be found by searching GitHub in the dialog of step 3(b) using these terms:
-•	**Zephyr package**: search for **Mesquite-Zephyr**. Use the development branch.
-•	**Chromaseq package**: search for **MesquiteProject/Chromaseq**. Use the development branch.
-•	**Cartographer package**: search for **MesquiteProject/Cartographer**.
-•	**Soga and Secateur packages** (for introgression and pruning of paralogies etc., respectively): search for **Mesquite_On_Deck**. Use the development branch.
+-	**Zephyr package**: search for **Mesquite-Zephyr**. Use the development branch.
+-	**Chromaseq package**: search for **MesquiteProject/Chromaseq**. Use the development branch.
+-	**Cartographer package**: search for **MesquiteProject/Cartographer**.
+-	**Soga and Secateur packages** (for introgression and pruning of paralogies etc., respectively): search for **Mesquite_On_Deck**. Use the development branch.
 
 After you've done the cloning, you will see in the Java perspective that there are new projects for each of these packages.
 
 #### Adding classpaths.txt to link in the other packages
 However, by itself, cloning the repositories of extra packages won't allow them to be used when Mesquite runs, because Mesquite is running from the MesquiteCore folder, and the other packages are in other folders. To help Mesquite find the other packages, you need to put a text file called **classpaths.txt** within MesquiteCore/Mesquite_Folder. 
 
-There is an example classpaths.txt file in the repository, in MesquiteCore/Additional Files. If you put all of your repositories (MesquiteCore and the repositories for the other packages) into the same folder, then this example file should work for you. Put a copy of it into Mesquite_Folder.
+There is an example classpaths.txt file in the repository, in MesquiteCore/Additional Files. If you put all of your repositories (MesquiteCore and the repositories for the other packages) into the same folder, then this example file should work for you. Put a **copy** of it into Mesquite_Folder.
 
 Once the classpaths.txt file is in Mesquite_Folder, restart Mesquite, and you should see in the log window notifications like "Additional Modules loading from...". New menu items will appear. For instance, if you installed Zephyr, you should see Likelihood show up under Tree Inference in the Analysis menu.
 
@@ -97,6 +97,7 @@ Likewise, go to the project folders for the other packages (Zephyr, etc.) you ha
 
 Whenever you update one of the projects, update all. Dependencies may make them not talk to each other well when their versions are not synchronized.
 
+Sometimes, when you do this, Eclipse will clean your Mesquite_Folder and remove any changes you made to it.  So, for example, if you have edited the Mesquite-MemoryToUse.txt file in the RunningOptions folder, those edits may be thrown away and replaced by the original version of that file. After updating, you may wish to check that file in particular, as well as the classpaths.txt file, to make sure they are as you wish. 
 
 ***
 ### Running Mesquite within Eclipse
