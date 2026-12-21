@@ -36,7 +36,7 @@ You may have to click away a plea to donate money to the Eclipse Foundation. You
 
 1.     **Set up a Git perspective**. Eclipse has many perspectives, which are like workrooms in which you can do things. To set up the Git perspective, choose Window>Perspective>Open Perspective>Git.  
   
-2.     Ask to **clone the MesquiteCore repository**. When the Git perspective first opens, it will offer (toward upper left) to Clone a Git Repository. To get to the next step, you can do that. If you don't, you can always clone a repository using this icon **MISSING**: ![](05CloneZ.png)
+2.     Ask to **clone the MesquiteCore repository**. When the Git perspective first opens, it will offer (toward upper left) to Clone a Git Repository. To get to the next step, you can do that. If you don't, you can always clone a repository using this icon: <img src="./MDImages/05CloneZ.png">
 
 3.     **Find the MesquiteCore repository on GitHub**. Do that by selecting GitHub in the dialog that comes up (a), then type MesquiteCore and hit Search. You should see it having found the MesquiteProject/MesquiteCore (b).  
   (a) <img src="./MDImages/01clone1GitHub.png" width = "510">
@@ -153,8 +153,8 @@ The file classpaths.txt needs to contain a line, for each other package to be li
       - Mesquite_Folder 
 
 then the classpaths.txt file should contain these two lines:
-- `../../Mesquite-Zephyr/Mesquite_Folder`
-- `../../Mesquite_On_Deck/Mesquite_Folder`
+`../../Mesquite-Zephyr/Mesquite_Folder`
+`../../Mesquite_On_Deck/Mesquite_Folder`
 
 The Eclipse copy of Mesquite sees the world from within MesquiteCore/Mesquite_Folder. The first line tells Mesquite to go up one directory (into MesquiteCore), then again (into git), then dive into Mesquite-Zephyr, and then into Mesquite_Folder, in order to find more modules. The second says the same for Mesquite_On_Deck. The next time Mesquite starts, it should be able to find Zephyr and On Deck.
 
