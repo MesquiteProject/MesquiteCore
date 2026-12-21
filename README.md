@@ -11,7 +11,7 @@ To install the pre-compiled stable current release of Mesquite, use the [Release
 ## Installation: Development version
 Here are instructions to download and use the active development version of Mesquite. 
 
-**Warning:** The development version ("development branch") is our active copy. You'll get the very latest features, but some of those will not be ready for regular use or for published results. On any given day it might be broken while we are fixing something. Therefore, proceed with caution. Do not assume it's safe to publish results from it.
+**Warning:** The development version ("development branch") is our active copy. You'll get the very latest features, but some of those will not be ready for regular use or for published results. On any given day it might be broken while we are fixing something. Therefore, proceed with caution. Do not assume it's safe to publish results from it. On the other hand, it may contain important bug fixes not present in the release version.
 
 These instructions assume you will be using the Eclipse development system and Oracle's Java, which are what we use. The instructions are current as of December 2026. The Java installation process will likely not change much with new versions, but the processes for installing Eclipse and then downloading the Mesquite source code from within Eclipse are likely to change occasionally as Eclipse is updated.
 
