@@ -58,7 +58,7 @@ public class MQTextArea extends TextArea implements MQComponent {
 	}
 
 	int nCount = 0;
-	boolean verbose = true;
+	boolean verbose = false;
 
 	MQComponentHelper helper = new MQComponentHelper(this);
 	public MQComponentHelper getHelper(){

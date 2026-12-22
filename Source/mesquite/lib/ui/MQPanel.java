@@ -17,6 +17,7 @@ import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.Panel;
 
+import mesquite.lib.Debugg;
 import mesquite.lib.MesquiteTrunk;
 
 /* �������������������� */
@@ -34,6 +35,19 @@ public class MQPanel extends Panel implements MQComponent {
 		super.repaint();
 		repaintRequestsTotal++;
 	}
+	void debugNotify(int loc){
+		if (verbose){
+			MesquiteWindow w = MesquiteWindow.mesquiteWindowOfComponent(this);
+			if (w == null)
+				Debugg.errln("mqp null " + loc + " count " + nCount++);
+			else 
+				Debugg.errln("mqp " + w.getTitle() + " " + loc + " count " + nCount++);
+
+		}
+	}
+
+	int nCount = 0;
+	boolean verbose = true;
 	//###########################################################
 	/*################################################################
 	 *  The following overrides were built to avoid the frequent StackOverflowErrors on Linux Java post-1.8, 
@@ -44,6 +58,7 @@ public class MQPanel extends Panel implements MQComponent {
 		return helper;
 	}
 	public void validateTree(){
+		debugNotify(0);
 		//if (!MesquiteWindow.itemIsShown(this))
 		//	return;
 		if (MesquiteTrunk.quitting)
@@ -51,6 +66,7 @@ public class MQPanel extends Panel implements MQComponent {
 		super.validateTree();
 	}
 	public void superValidate(){
+		debugNotify(1);
 		//if (!MesquiteWindow.itemIsShown(this))
 		//	return;
 		if (MesquiteTrunk.quitting)
@@ -58,28 +74,36 @@ public class MQPanel extends Panel implements MQComponent {
 		super.validate();
 	}
 	public void superSetBounds(int x, int y, int w, int h){
+		debugNotify(2);
 		super.setBounds(x,y,w,h);
 	}
 	public void superSetFont (Font f){
+		debugNotify(3);
 	super.setFont(f);
 	}
 	public void superSetSize (int w, int h){
+		debugNotify(4);
 		super.setSize(w,h);
 	}
 	public void superSetLocation (int x, int y){
+		debugNotify(5);
 		super.setLocation(x,y);
 	}
 	public Dimension superGetPreferredSize(){
+		debugNotify(6);
 		return super.getPreferredSize();
 	}
 	public void superLayout(){
+		debugNotify(7);
 		super.layout();
 	}
 	public void superInvalidate(){
+		debugNotify(8);
 		super.invalidate();
 	}
 	/* - - - - - - */
 	public void invalidate (){
+		debugNotify(9);
 		if (helper == null)
 			superInvalidate();
 		else
@@ -87,42 +111,49 @@ public class MQPanel extends Panel implements MQComponent {
 	}
 
 	public void setFont (Font f){
+		debugNotify(10);
 		if (helper == null)
 			superSetFont(f);
 		else
 			helper.setFont(f);
 	}
 	public void setSize (int w, int h){
+		debugNotify(11);
 		if (helper == null)
 			superSetSize(w,h);
 		else
 			helper.setSize(w, h);
 	}
 	public void setLocation (int x, int y){
+		debugNotify(12);
 		if (helper == null)
 			superSetLocation(x, y);
 		else
 			helper.setLocation(x,y);
 	}
 	public Dimension getPreferredSize() {
+		debugNotify(13);
 		if (helper == null)
 			return superGetPreferredSize();
 		else
 			return helper.getPreferredSize();
 	}
 	public void layout(){
+		debugNotify(14);
 		if (helper == null)
 			superLayout();
 		else
 			helper.layout();
 	}
 	public void validate(){
+		debugNotify(15);
 		if (helper == null)
 			superValidate();
 		else
 			helper.validate();
 	}
 	public void setBounds(int x, int y, int w, int h){
+		debugNotify(16);
 		if (helper == null)
 			superSetBounds(x,y,w,h);
 		else
