@@ -67,14 +67,18 @@ Go to the **MesquiteCore** folder. It will be in your workspace at step 5 above,
 You may want to put the alias to Mesquite_Starter on your desktop or dock or taskbar or whatever you have. On macOS, it's a good idea to change memory allocation in the RunningOptions folder (by changing the value listed in the Mesquite-MemoryToUse.txt file).
 
 ***
+### Moving your built version of Mesquite
+Once you have built version of Mesquite, including the extra packages, you may want to move it to another computer without going through the whole process again in that other computer.
+
+***
 ### Download and link extra packages
 Zephyr and other special-purpose packages are not in the MesquiteCore repository. Instead they are other repositories.
 
 To install them, you need to do the same cloning process as before, steps 2, 3, 4, 5 above. The repositories can be found by searching GitHub in the dialog of step 3(b) using these terms:
--	**Zephyr package**: search for **Mesquite-Zephyr**. Use the development branch.
--	**Chromaseq package**: search for **MesquiteProject/Chromaseq**. Use the development branch.
--	**Cartographer package**: search for **MesquiteProject/Cartographer**.
--	**Soga and Secateur packages** (for introgression and pruning of paralogies etc., respectively): search for **Mesquite_On_Deck**. Use the development branch.
+-	**Zephyr package**: Tree inference using external programs such as IQ-TREE, RAxML, and TNT. Search for **Mesquite-Zephyr**. Use the development branch.
+-	**Chromaseq package**: Proofreading and assessing chromatograms from Sanger sequencing. Search for **MesquiteProject/Chromaseq**. Use the development branch.
+-	**Cartographer package**: Building distributions maps. Search for **MesquiteProject/Cartographer**.
+-	**On Deck** repository: New packages intended for the next release of Mesquite. For version 4.1, this includes the **Soga package** (for exploring introgression and concordance factors) and **Secateur package** (for pruning paralogy and other such issues within loci and gene trees). Search for **Mesquite_On_Deck**. Use the development branch.
 
 After you've done the cloning, you will see in the Java perspective that there are new projects for each of these packages.
 
@@ -86,6 +90,31 @@ There is an example classpaths.txt file in the repository, in MesquiteCore/Addit
 Once the classpaths.txt file is in Mesquite_Folder, restart Mesquite, and you should see in the log window notifications like "Additional Modules loading from...". New menu items will appear. For instance, if you installed Zephyr, you should see Likelihood show up under Tree Inference in the Analysis menu.
 
 Specifications as to how to write your own classpaths.txt file are given in a section below.
+
+***
+### Moving your built version of Mesquite
+Once you have built a version of Mesquite and its extra packages, and you have linked the extra packages as described above, you may want to move it to another computer, without going through the whole process again in that other computer. The easiest way is simply to move the entire folder containing the cloned repositories:
+
+  - Folder containing repositories
+    - **MesquiteCore**
+        - **Mesquite_Folder**
+        - Source
+        - Resources
+        - Executables
+        - *etc*.
+    - **Mesquite-Zephyr**
+        - **Mesquite_Folder** 
+        - Source
+        - *etc*.
+    - **Mesquite_On_Deck**
+        -  **Mesquite_Folder** 
+        - *etc*.
+
+To run Mesquite from this copy, just go into MesquiteCore/Mesquite_Folder and use Mesquite_Starter.
+
+However, each repository is big and has many files, including the source code and various extra files. You can safely reduce the size of the copy you make to move. From this copy, in each of the repositories, you can delete the Source, Resources, and other folders and files, except for Mesquite_Folder and its contents. 
+
+It is possible to make a single unified Mesquite_Folder with all of the extra packages, but you have to merge the contents of Mesquite_Folder/mesquite and Mesquite_Folder/apps without losing any files.
 
 ***
 ### Updating as needed
@@ -146,7 +175,7 @@ The file classpaths.txt needs to contain a line, for each other package to be li
     - **MesquiteCore**
       - Mesquite_Folder
         - classpaths.txt
-        - Mesquite_Starter
+        - ***Mesquite_Starter*** (more than one, for macOS, Windows, Linux)
     - **Mesquite-Zephyr**
       - Mesquite_Folder 
     - **Mesquite_On_Deck**

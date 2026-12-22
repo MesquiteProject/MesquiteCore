@@ -27,10 +27,14 @@ import javax.swing.JEditorPane;
 import javax.swing.JScrollPane;
 
 import mesquite.lib.CommandChecker;
+import mesquite.lib.Commandable;
+import mesquite.lib.Debugg;
 import mesquite.lib.Listable;
 import mesquite.lib.ListableVector;
 import mesquite.lib.MesquiteCommand;
+import mesquite.lib.MesquiteEvent;
 import mesquite.lib.MesquiteFile;
+import mesquite.lib.MesquiteInteger;
 import mesquite.lib.MesquiteModule;
 import mesquite.lib.MesquiteTrunk;
 import mesquite.lib.ObjectContainer;
@@ -593,7 +597,7 @@ class PackagesPanel extends MousePanel implements ItemListener {
 
 /*.................................................................................................................*/
 //Includes workaround for Linux graphics StackOverflowError [Search for MQLINUX]
-class PackageCheckbox extends JCheckBox implements MQComponent, Listable, MouseListener {
+class PackageCheckbox extends JCheckBox implements MQComponent, Listable, MouseListener, Commandable {
 	String pkg = null;
 	String expl = null;
 	String name = null;
@@ -602,6 +606,8 @@ class PackageCheckbox extends JCheckBox implements MQComponent, Listable, MouseL
 	boolean hideable = true;
 	boolean collapsed = true;
 	PackagesPanel packagesPanel;
+	MesquiteCommand enterCommand = new MesquiteCommand("enterCheck", this);
+	MesquiteCommand exitCommand = new MesquiteCommand("exitCheck", this);
 	public PackageCheckbox(PackagesPanel pp, String name, String pkg, String explanation, boolean isHideable, boolean isPackage){
 		super(name);
 		setBackground(Color.white);
@@ -623,14 +629,23 @@ class PackageCheckbox extends JCheckBox implements MQComponent, Listable, MouseL
 	public void mouseClicked(MouseEvent e){
 	}
 	public void mouseEntered(MouseEvent e){
-		packagesPanel.mouseEnteredCheckbox(this);
+		enterCommand.doItMainThread("", null, false, false);
 	}
 	public void mouseExited(MouseEvent e){
-		packagesPanel.mouseExitedCheckbox(this);
+		exitCommand.doItMainThread("", null, false, false);
 	}
 	public void mousePressed(MouseEvent e){
 	}
 	public void mouseReleased(MouseEvent e){
+	}
+	public Object doCommand(String commandName, String arguments, CommandChecker checker) {
+		if (checker.compare(this.getClass(), "Mouse entered PackagesPanel", null, commandName, "enterCheck")) {
+			packagesPanel.mouseEnteredCheckbox(this);
+		}
+		else if (checker.compare(this.getClass(), "Mouse exited PackagesPanel", null, commandName, "exitCheck")) {
+			packagesPanel.mouseExitedCheckbox(this);
+		}
+		return null;
 	}
 	//###########################################################
 	/*################################################################

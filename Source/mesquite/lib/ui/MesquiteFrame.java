@@ -1334,6 +1334,7 @@ public class MesquiteFrame extends Frame implements Commandable, MQComponent {
 			setSize(totalNeededWidth, totalNeededHeight);
 
 		}
+	//	Debugg.printStackTrace("@");
 		saveFullDimensions();
 		storeInsets(insets);
 		int effectiveResourcesWidth = resourcesWidth;
