@@ -784,6 +784,44 @@ public abstract class MesquiteWindow implements Listable, Commandable, OwnedByMo
 		return false;
 	}
 	/*.................................................................................................................*/
+	/** Returns the MesquiteWindow containing the component.  Returns null if not contained in a Frame*/
+	public static MesquiteWindow mesquiteWindowOfComponent(Component c){
+		if (c==null)
+			return null;
+		if (c instanceof OuterContentArea)
+			return ((OuterContentArea)c).getMesquiteWindow();
+
+		Container cont = c.getParent();
+		while (cont!= null && !(cont instanceof OuterContentArea) && !(cont instanceof Frame))
+			cont = cont.getParent();
+		if (cont instanceof OuterContentArea)
+			return ((OuterContentArea)cont).getMesquiteWindow();
+		return null;
+	}
+	/*.................................................................................................................*/
+	/** Returns the MesquiteWindow containing the component.  Returns null if not contained in a Frame*/
+	public static String ancestryOfComponent(Component c){
+		if (c==null)
+			return null;
+		if (c instanceof Frame)
+			return "Frame " + ((Frame)c).getTitle();
+		String anc = MesquiteModule.getShortClassName(c.getClass());
+		Container cont = c.getParent();
+		while (cont!= null && !(cont instanceof Frame)){
+			cont = cont.getParent();
+
+			anc += "<" + MesquiteModule.getShortClassName(cont.getClass());
+			if (cont instanceof OuterContentArea) {
+				MesquiteWindow w = ((OuterContentArea)cont).getMesquiteWindow();
+				if (w != null)
+					anc += " WINDOW " + w.getTitle();
+			}
+		}
+		if (cont instanceof Frame)
+			anc += "< Frame " + ((Frame)cont).getTitle();
+		return anc;
+	}
+	/*.................................................................................................................*/
 	/** Returns the Frame containing the component.  Returns null if not contained in a Frame*/
 	public static Frame frameOfComponent(Frame c){
 		return c;

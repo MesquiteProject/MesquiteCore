@@ -38,6 +38,11 @@ class OuterContentArea extends MQPanel {
 		iC = null;
 		infoBar=null;  
 	}
+	/*.................................................................................................................*/
+	/** Returns the MesquiteWindow to which this content area belongs */
+	public MesquiteWindow getMesquiteWindow(){
+		return ownerWindow;
+	}
 
 	/*.................................................................................................................*/
 	/** Registers the content areas so that they can be resized as needed */

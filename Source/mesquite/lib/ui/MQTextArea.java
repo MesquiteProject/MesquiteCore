@@ -17,6 +17,8 @@ import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.TextArea;
 
+import mesquite.lib.Debugg;
+
 /* �������������������� */
 /* [Search for MQLINUX] -- Intermediary class for workaround of StackOverflowError in Linux JDK 11 - 23 (at least!). 
  * These classes intercept validate and resize components on another thread in hopes of avoiding stack overflow error */
@@ -35,48 +37,70 @@ public class MQTextArea extends TextArea implements MQComponent {
 		super(s, a, b, c);
 		helper = new MQComponentHelper(this);
 	}
-	
-	
-	
+
+
+
 	//###########################################################
 	/*################################################################
 	 *  The following overrides were built to avoid the frequent StackOverflowErrors on Linux Java post-1.8, 
 	 *  but were extended in part to other OSs. See also others satisfying MQComponent interface.
 	 */		
-	
 
-	
-	
+	void debugNotify(int loc){
+		if (verbose){
+			MesquiteWindow w = MesquiteWindow.mesquiteWindowOfComponent(this);
+			if (w == null)
+				Debugg.errln("null " + loc + " count " + nCount++);
+			else 
+				Debugg.errln(w.getTitle() + " " + loc + " count " + nCount++);
+
+		}
+	}
+
+	int nCount = 0;
+	boolean verbose = true;
+
 	MQComponentHelper helper = new MQComponentHelper(this);
 	public MQComponentHelper getHelper(){
 		return helper;
 	}
 	public void superValidate(){
+		debugNotify(0);
 		super.validate();
 	}
 	public void superSetBounds(int x, int y, int w, int h){
+		debugNotify(1);
 		super.setBounds(x,y,w,h);
 	}
 	public void superSetFont (Font f){
-	super.setFont(f);
+		debugNotify(2);
+		super.setFont(f);
 	}
 	public void superSetSize (int w, int h){
+
+		debugNotify(3);
+
 		super.setSize(w,h);
 	}
 	public void superSetLocation (int x, int y){
+		debugNotify(4);
 		super.setLocation(x,y);
 	}
 	public Dimension superGetPreferredSize(){
+		debugNotify(5);
 		return super.getPreferredSize();
 	}
 	public void superLayout(){
+		debugNotify(6);
 		super.layout();
 	}
 	public void superInvalidate(){
+		debugNotify(7);
 		super.invalidate();
 	}
 	/* - - - - - - */
 	public void invalidate (){
+		debugNotify(8);
 		if (helper == null)
 			superInvalidate();
 		else
@@ -84,42 +108,53 @@ public class MQTextArea extends TextArea implements MQComponent {
 	}
 
 	public void setFont (Font f){
+		debugNotify(9);
 		if (helper == null)
 			superSetFont(f);
 		else
 			helper.setFont(f);
 	}
 	public void setSize (int w, int h){
+		debugNotify(10);
 		if (helper == null)
 			superSetSize(w,h);
 		else
 			helper.setSize(w, h);
 	}
 	public void setLocation (int x, int y){
+		debugNotify(11);
 		if (helper == null)
 			superSetLocation(x, y);
 		else
 			helper.setLocation(x,y);
 	}
 	public Dimension getPreferredSize() {
+		debugNotify(12);
 		if (helper == null)
 			return superGetPreferredSize();
 		else
 			return helper.getPreferredSize();
 	}
+	public void setText(String s){
+		debugNotify(13);
+		super.setText(s);
+	} 
 	public void layout(){
+		debugNotify(14);
 		if (helper == null)
 			superLayout();
 		else
 			helper.layout();
 	}
 	public void validate(){
+		debugNotify(15);
 		if (helper == null)
 			superValidate();
 		else
 			helper.validate();
 	}
 	public void setBounds(int x, int y, int w, int h){
+		debugNotify(16);
 		if (helper == null)
 			superSetBounds(x,y,w,h);
 		else
