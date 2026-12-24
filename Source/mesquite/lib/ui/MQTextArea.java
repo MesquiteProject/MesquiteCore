@@ -57,7 +57,7 @@ public class MQTextArea extends TextArea implements MQComponent, Listable, Namea
 	    if (event instanceof PaintEvent && event.getSource() instanceof MQTextArea) {
 	        PaintEvent pe = (PaintEvent) event;
 	        String name =((MQTextArea)event.getSource()).getName();
-	        if (name != null && name.startsWith("LOG")) {
+	        if (false && name != null && name.startsWith("LOG")) {
 	       // System.err.println("PaintEvent ID: " + pe.getID() + " | textArea: " + ((MQTextArea)event.getSource()).getName());
 	        System.err.printf("ID=%d | Rect=%s | QueuePeek=%s%n",
 	                pe.getID(),
