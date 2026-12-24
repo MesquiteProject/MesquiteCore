@@ -53,7 +53,10 @@ public class MQTextArea extends TextArea implements MQComponent {
 			if (w == null)
 				Debugg.errln("mqt (no window) " + loc + " count " + nCount++ + " " + MesquiteWindow.ancestryOfComponent(this));
 			else 
-				Debugg.errln("mqt " + w.getTitle() + " " + loc + " count " + nCount++);
+				Debugg.errln("mqt " + w.getTitle() + " " + loc + " count " + nCount++ + " " + MesquiteWindow.ancestryOfComponent(this));
+			if (loc == 21){
+				Debugg.errStackTrace();
+			}
 
 		}
 	}
