@@ -83,6 +83,8 @@ public class MQTextArea extends TextArea implements MQComponent, Listable, Namea
 
 	void debugNotify(int loc){
 		if (verbose){
+			if (loc != 21)
+				return;
 			MesquiteWindow w = MesquiteWindow.mesquiteWindowOfComponent(this);
 			if (w == null)
 				Debugg.errln("mqt (no window) " + loc + " count " + nCount++ + " " + MesquiteWindow.ancestryOfComponent(this));
