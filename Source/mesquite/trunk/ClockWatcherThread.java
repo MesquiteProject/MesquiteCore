@@ -21,6 +21,7 @@ import mesquite.lib.MesquiteThread;
 import mesquite.lib.MesquiteTrunk;
 import mesquite.lib.StringUtil;
 import mesquite.lib.ui.MesquiteDialog;
+import mesquite.lib.ui.MesquiteFrame;
 import mesquite.lib.ui.MesquiteWindow;
 import mesquite.lib.ui.ProgressIndicator;
 
@@ -48,6 +49,7 @@ public class ClockWatcherThread extends Thread {
 			}
 		}
 	}
+	
 	public String toString(){
 		return "ClockWatcherThread " + super.toString();
 	}

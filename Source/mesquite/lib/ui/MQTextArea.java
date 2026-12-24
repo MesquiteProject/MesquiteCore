@@ -23,6 +23,7 @@ import java.awt.event.PaintEvent;
 
 import mesquite.lib.Debugg;
 import mesquite.lib.Listable;
+import mesquite.lib.MesquiteCommand;
 import mesquite.lib.Nameable;
 
 /* �������������������� */
@@ -106,8 +107,26 @@ public class MQTextArea extends TextArea implements MQComponent, Listable, Namea
 		debugNotify(20);
 		super.repaint();
 	}
+
+	long lastRepaintTime = 0;
+	long stormDelay = 0;
+	public void setStormDelay(int sD){
+		stormDelay = sD;
+	}
 	public void paint(Graphics g){
 		debugNotify(21);
+		if (stormDelay>0){
+			if (lastRepaintTime == 0 || System.currentTimeMillis() - lastRepaintTime < stormDelay){
+				MesquiteWindow w = MesquiteWindow.mesquiteWindowOfComponent(this);
+				if (w != null){
+					lastRepaintTime = System.currentTimeMillis();
+					w.addToDelayedRepaintQueue(500);
+					Debugg.errln("ON DELAYED REPAINT QUEUE");
+					return;
+				}
+			}
+		}
+		lastRepaintTime = 0;
 		super.paint(g);
 	}
 	public void update(Graphics g){
