@@ -1558,11 +1558,11 @@ public class MesquiteFrame extends Frame implements Commandable, MQComponent {
 				return;
 
 			if (savedFullH== getBounds().height&& savedFullW == getBounds().width) {
-				Debugg.println("cR ======0");
+				Debugg.errln("cR ======0");
 				checkAndResetInsets(savedFullW, savedFullH);
 			}
 			else if (doingShow || !isResizable()){
-				Debugg.println("cR ======1");
+				Debugg.errln("cR ======1");
 				resetSizesDoingShowCommand.setSuppressLogging(true);
 				resetSizesDoingShowCommand.doItMainThread(null, null, this);
 				/*
@@ -1573,7 +1573,7 @@ public class MesquiteFrame extends Frame implements Commandable, MQComponent {
 				resetSizes(true);*/
 			}
 			else {
-				Debugg.println("cR ======2");
+				Debugg.errln("cR ======2");
 				resetSizesSimpleCommand.setSuppressLogging(true);
 				resetSizesSimpleCommand.doItMainThread(null, null, this);
 				//resetSizes(true);
