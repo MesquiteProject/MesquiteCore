@@ -51,7 +51,7 @@ public class LogWindow extends ConsoleWindow implements SystemWindow {
 		searchStrip.setVisible(true);
 		
 		tA.setLocation(0, bannerHeight);
-		
+		tA.setName("LOG text area");
 		//setBackground(ColorDistribution.paleGoldenRod);
 		setBackground(ColorDistribution.mesquiteBrown);
 		//setBackground(ColorTheme.getInterfaceBackground());

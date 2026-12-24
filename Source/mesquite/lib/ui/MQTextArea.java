@@ -13,33 +13,67 @@ GNU Lesser General Public License.  (http://www.gnu.org/copyleft/lesser.html)
  */
 package mesquite.lib.ui;
 
+import java.awt.AWTEvent;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.Graphics;
 import java.awt.TextArea;
+import java.awt.Toolkit;
+import java.awt.event.PaintEvent;
 
 import mesquite.lib.Debugg;
+import mesquite.lib.Listable;
+import mesquite.lib.Nameable;
 
 /* �������������������� */
 /* [Search for MQLINUX] -- Intermediary class for workaround of StackOverflowError in Linux JDK 11 - 23 (at least!). 
  * These classes intercept validate and resize components on another thread in hopes of avoiding stack overflow error */
 /* ======================================================================== */
-public class MQTextArea extends TextArea implements MQComponent {
+public class MQTextArea extends TextArea implements MQComponent, Listable, Nameable {
 
 	public MQTextArea () {
 		super();
 		helper = new MQComponentHelper(this);
+		Toolkit.getDefaultToolkit().addAWTEventListener(event -> {
+		    reportEvent(event);
+		}, AWTEvent.PAINT_EVENT_MASK);
 	}
 	public MQTextArea (String s) {
 		super(s);
 		helper = new MQComponentHelper(this);
+		Toolkit.getDefaultToolkit().addAWTEventListener(event -> {
+		    reportEvent(event);
+		}, AWTEvent.PAINT_EVENT_MASK);
 	}
 	public MQTextArea (String s, int a, int b, int c) {
 		super(s, a, b, c);
 		helper = new MQComponentHelper(this);
+		Toolkit.getDefaultToolkit().addAWTEventListener(event -> {
+		    reportEvent(event);
+		}, AWTEvent.PAINT_EVENT_MASK);
 	}
 
-
+	void reportEvent(AWTEvent event){
+	    if (event instanceof PaintEvent && event.getSource() instanceof MQTextArea) {
+	        PaintEvent pe = (PaintEvent) event;
+	        String name =((MQTextArea)event.getSource()).getName();
+	        if (name != null && name.startsWith("LOG")) {
+	       // System.err.println("PaintEvent ID: " + pe.getID() + " | textArea: " + ((MQTextArea)event.getSource()).getName());
+	        System.err.printf("ID=%d | Rect=%s | QueuePeek=%s%n",
+	                pe.getID(),
+	                pe.getUpdateRect(),
+	                Toolkit.getDefaultToolkit().getSystemEventQueue().peekEvent(PaintEvent.PAINT) != null
+	            );
+	        }
+	        }
+	}
+	String name;
+	public void setName(String s){
+		name = s;
+	}
+	public String getName(){
+		return name;
+	}
 
 	//###########################################################
 	/*################################################################
@@ -54,9 +88,7 @@ public class MQTextArea extends TextArea implements MQComponent {
 				Debugg.errln("mqt (no window) " + loc + " count " + nCount++ + " " + MesquiteWindow.ancestryOfComponent(this));
 			else 
 				Debugg.errln("mqt " + w.getTitle() + " " + loc + " count " + nCount++ + " " + MesquiteWindow.ancestryOfComponent(this));
-			if (loc == 21){
-				Debugg.errStackTrace();
-			}
+		
 
 		}
 	}
