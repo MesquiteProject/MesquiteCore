@@ -809,8 +809,10 @@ public abstract class MesquiteWindow implements Listable, Commandable, OwnedByMo
 		Container cont = c.getParent();
 		while (cont!= null && !(cont instanceof Frame)){
 			cont = cont.getParent();
-
-			anc += "<" + MesquiteModule.getShortClassName(cont.getClass());
+			if (cont == null)
+				anc += "< null";
+			else
+				anc += "<" + MesquiteModule.getShortClassName(cont.getClass());
 			if (cont instanceof OuterContentArea) {
 				MesquiteWindow w = ((OuterContentArea)cont).getMesquiteWindow();
 				if (w != null)

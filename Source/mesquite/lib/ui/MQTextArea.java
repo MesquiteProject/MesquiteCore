@@ -15,6 +15,7 @@ package mesquite.lib.ui;
 
 import java.awt.Dimension;
 import java.awt.Font;
+import java.awt.Graphics;
 import java.awt.TextArea;
 
 import mesquite.lib.Debugg;
@@ -50,19 +51,27 @@ public class MQTextArea extends TextArea implements MQComponent {
 		if (verbose){
 			MesquiteWindow w = MesquiteWindow.mesquiteWindowOfComponent(this);
 			if (w == null)
-				Debugg.errln("null " + loc + " count " + nCount++);
+				Debugg.errln("mqt (no window) " + loc + " count " + nCount++ + " " + MesquiteWindow.ancestryOfComponent(this));
 			else 
-				Debugg.errln(w.getTitle() + " " + loc + " count " + nCount++);
+				Debugg.errln("mqt " + w.getTitle() + " " + loc + " count " + nCount++);
 
 		}
 	}
 
 	int nCount = 0;
-	boolean verbose = false;
+	boolean verbose = true;
 
 	MQComponentHelper helper = new MQComponentHelper(this);
 	public MQComponentHelper getHelper(){
 		return helper;
+	}
+	public void repaint(){
+		debugNotify(20);
+		super.repaint();
+	}
+	public void paint(Graphics g){
+		debugNotify(21);
+		super.paint(g);
 	}
 	public void superValidate(){
 		debugNotify(0);

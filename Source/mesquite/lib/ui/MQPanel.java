@@ -39,7 +39,7 @@ public class MQPanel extends Panel implements MQComponent {
 		if (verbose){
 			MesquiteWindow w = MesquiteWindow.mesquiteWindowOfComponent(this);
 			if (w == null)
-				Debugg.errln("mqp null " + loc + " count " + nCount++);
+				Debugg.errln("mqp (no window) " + loc + " count " + nCount++ + " " + MesquiteWindow.ancestryOfComponent(this));
 			else 
 				Debugg.errln("mqp " + w.getTitle() + " " + loc + " count " + nCount++);
 
@@ -47,7 +47,7 @@ public class MQPanel extends Panel implements MQComponent {
 	}
 
 	int nCount = 0;
-	boolean verbose = true;
+	boolean verbose = false;
 	//###########################################################
 	/*################################################################
 	 *  The following overrides were built to avoid the frequent StackOverflowErrors on Linux Java post-1.8, 
