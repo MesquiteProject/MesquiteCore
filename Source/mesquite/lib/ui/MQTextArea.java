@@ -73,6 +73,11 @@ public class MQTextArea extends TextArea implements MQComponent {
 		debugNotify(21);
 		super.paint(g);
 	}
+	public void update(Graphics g){
+		debugNotify(22);
+		super.update(g);
+	}
+	
 	public void superValidate(){
 		debugNotify(0);
 		super.validate();
