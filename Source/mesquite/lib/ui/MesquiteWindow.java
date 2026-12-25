@@ -106,6 +106,7 @@ public abstract class MesquiteWindow implements Listable, Commandable, OwnedByMo
 	public static Vector classesCreated, countsOfClasses, countsOfClassesFinalized; //to detect memory leaks
 
 	public static Vector delayedRepaintQueue = new Vector(); //to be repainted in about 1-2 seconds (initially, to work around graphics bug affecting Chromaseq
+	public static Vector windowCheckQueue = new Vector(); //to be checked every second
 	public long drqTime = 0;
 
 	public boolean resetMenuPending = false;
@@ -445,7 +446,8 @@ public abstract class MesquiteWindow implements Listable, Commandable, OwnedByMo
 	public void addToDelayedRepaintQueue(long extraDelayTime){ 
 		// best to add extraDelayTime of at least 500 ms in case happens to be put on queue just before the thread looks for windows for delayed repainting
 		drqTime = System.currentTimeMillis() + extraDelayTime;
-		delayedRepaintQueue.addElement(this); 
+		if (delayedRepaintQueue.indexOf(this)>=0)
+			delayedRepaintQueue.addElement(this); 
 		//for execution, search for delayedRepaintQueue in ClockWatcherThread
 	}
 
@@ -971,6 +973,10 @@ public abstract class MesquiteWindow implements Listable, Commandable, OwnedByMo
 	/** calls repaint of all components*/
 	public void delayedRepaintAll() {
 		repaintAll();
+	}
+	/*.................................................................................................................*/
+	/** Checks at request (MesuiteWindow.windowCheckQueue)*/
+	public void clockWatcherChecking() {
 	}
 
 	/*.................................................................................................................*/
@@ -3475,6 +3481,8 @@ public abstract class MesquiteWindow implements Listable, Commandable, OwnedByMo
 			removeAll();
 			disposing = true;
 			numDisposing++;
+			MesquiteWindow.delayedRepaintQueue.removeElement(this);
+			MesquiteWindow.windowCheckQueue.removeElement(this);
 			if (ownerModule != null && ownerModule.getProject()!=null && ownerModule.getProject().activeWindowOfProject == this)
 				ownerModule.getProject().activeWindowOfProject = null;
 			hide();

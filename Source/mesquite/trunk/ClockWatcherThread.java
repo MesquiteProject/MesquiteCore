@@ -50,6 +50,13 @@ public class ClockWatcherThread extends Thread {
 			}
 		}
 	}
+	void checkCheckableWindows(){
+		//Repainting any window on special repaint queue
+		for (int iw = MesquiteWindow.windowCheckQueue.size()-1;  iw>=0; iw--){
+			MesquiteWindow w = (MesquiteWindow)MesquiteWindow.windowCheckQueue.elementAt(iw);
+			w.clockWatcherChecking();
+		}
+	}
 	
 	public String toString(){
 		return "ClockWatcherThread " + super.toString();
@@ -73,6 +80,7 @@ public class ClockWatcherThread extends Thread {
 				try {
 					Thread.sleep(sleepTime/numBoutsPerSleep);  
 					doDelayedRepaints();
+					checkCheckableWindows();
 				}
 				catch (InterruptedException e){
 					Thread.currentThread().interrupt();

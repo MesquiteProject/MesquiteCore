@@ -36,37 +36,37 @@ public class MQTextArea extends TextArea implements MQComponent, Listable, Namea
 		super();
 		helper = new MQComponentHelper(this);
 		Toolkit.getDefaultToolkit().addAWTEventListener(event -> {
-		    reportEvent(event);
+			reportEvent(event);
 		}, AWTEvent.PAINT_EVENT_MASK);
 	}
 	public MQTextArea (String s) {
 		super(s);
 		helper = new MQComponentHelper(this);
 		Toolkit.getDefaultToolkit().addAWTEventListener(event -> {
-		    reportEvent(event);
+			reportEvent(event);
 		}, AWTEvent.PAINT_EVENT_MASK);
 	}
 	public MQTextArea (String s, int a, int b, int c) {
 		super(s, a, b, c);
 		helper = new MQComponentHelper(this);
 		Toolkit.getDefaultToolkit().addAWTEventListener(event -> {
-		    reportEvent(event);
+			reportEvent(event);
 		}, AWTEvent.PAINT_EVENT_MASK);
 	}
 
 	void reportEvent(AWTEvent event){
-	    if (event instanceof PaintEvent && event.getSource() instanceof MQTextArea) {
-	        PaintEvent pe = (PaintEvent) event;
-	        String name =((MQTextArea)event.getSource()).getName();
-	        if (false && name != null && name.startsWith("LOG")) {
-	       // System.err.println("PaintEvent ID: " + pe.getID() + " | textArea: " + ((MQTextArea)event.getSource()).getName());
-	        System.err.printf("ID=%d | Rect=%s | QueuePeek=%s%n",
-	                pe.getID(),
-	                pe.getUpdateRect(),
-	                Toolkit.getDefaultToolkit().getSystemEventQueue().peekEvent(PaintEvent.PAINT) != null
-	            );
-	        }
-	        }
+		if (event instanceof PaintEvent && event.getSource() instanceof MQTextArea) {
+			PaintEvent pe = (PaintEvent) event;
+			String name =((MQTextArea)event.getSource()).getName();
+			if (false && name != null && name.startsWith("LOG")) {
+				// System.err.println("PaintEvent ID: " + pe.getID() + " | textArea: " + ((MQTextArea)event.getSource()).getName());
+				System.err.printf("ID=%d | Rect=%s | QueuePeek=%s%n",
+						pe.getID(),
+						pe.getUpdateRect(),
+						Toolkit.getDefaultToolkit().getSystemEventQueue().peekEvent(PaintEvent.PAINT) != null
+						);
+			}
+		}
 	}
 	String name;
 	public void setName(String s){
@@ -91,13 +91,13 @@ public class MQTextArea extends TextArea implements MQComponent, Listable, Namea
 				Debugg.errln("mqt (no window) " + getName() + " " + loc + " count " + nCount++ + " " + MesquiteWindow.ancestryOfComponent(this));
 			else 
 				Debugg.errln("mqt " + w.getTitle() + " " + getName() + " " + loc + " count " + nCount++ + " " + MesquiteWindow.ancestryOfComponent(this));
-		
+
 
 		}
 	}
 
 	int nCount = 0;
-	public boolean verbose = false;
+	public boolean verbose = true;
 
 	MQComponentHelper helper = new MQComponentHelper(this);
 	public MQComponentHelper getHelper(){
@@ -108,40 +108,103 @@ public class MQTextArea extends TextArea implements MQComponent, Listable, Namea
 		super.repaint();
 	}
 
-	public boolean repaintDelayed = false;
-	public boolean delayJustLifted = false;
-	long lastRepaintTime = 0;
+	/* Because of repaint storm in macOS 26+ during live resizing, a storm delay can be set to delay painting
+	 * until after a pause in paint requests.
+	 */
+	boolean delayRepaint = true;
+	//boolean clockCheckAfterDelay = false;
+	long lastRepaintRequestTime = 0;
 	long stormDelay = 0;
+	
+	public void clockWatcherCheck(){
+		//if (verbose) Debugg.errln("  diff "  + (System.currentTimeMillis() - lastRepaintRequestTime));
+		if (System.currentTimeMillis() - lastRepaintRequestTime > stormDelay){
+			delayRepaint = false;
+			//if (verbose) Debugg.errln("  clockWatcherRequest "  );
+			repaint();
+		}
+	}
 	public void setStormDelay(int sD){
 		stormDelay = sD;
 	}
+	
+	/*-----------------------*/
 	public void paint(Graphics g){
-		if (repaintDelayed)
-			return;
-		if (!delayJustLifted && stormDelay>0){
-			if (lastRepaintTime == 0 || System.currentTimeMillis() - lastRepaintTime < stormDelay){
-				MesquiteWindow w = MesquiteWindow.mesquiteWindowOfComponent(this);
-				if (w != null){
-					//lastRepaintTime = System.currentTimeMillis();
-					repaintDelayed = true;
-					w.addToDelayedRepaintQueue(200);
-					
-					if (verbose) Debugg.errln("ON DELAYED REPAINT QUEUE " + (System.currentTimeMillis() - (lastRepaintTime) + lastRepaintTime) + " lrt " + lastRepaintTime);
-					return;
-				}
+		if (stormDelay>0){ //don't draw at first request, but wait for a pause
+			if (!delayRepaint){
+				delayRepaint = true;
+				lastRepaintRequestTime = 0;
+				//if (verbose) Debugg.errln("  not delayed "  );
+				super.paint(g);
+			}
+			else if (lastRepaintRequestTime == 0){ //this is a first request of this batch
+				delayRepaint = true;
+				//if (verbose) Debugg.errln("  DELAY "  );
+				lastRepaintRequestTime = System.currentTimeMillis();
 			}
 		}
-		if (verbose) Debugg.errln("   >> diff " + (System.currentTimeMillis() - lastRepaintTime) + " lrt " + lastRepaintTime);
-		lastRepaintTime = System.currentTimeMillis();
-		debugNotify(21);
-		super.paint(g);
-		delayJustLifted = false;
+		else { //no storm delay -- just paint
+			//if (verbose) Debugg.errln("   >> diff " + (System.currentTimeMillis() - lastRepaintRequestTime) + " lrt " + lastRepaintRequestTime);
+			//lastRepaintRequestTime = System.currentTimeMillis();
+			//debugNotify(21);
+			lastRepaintRequestTime = 0;
+			delayRepaint = false;
+			super.paint(g);
+		}
+		//clockCheckAfterDelay = false;
 	}
+	/*
+	 * public void paint(Graphics g){
+		if (stormDelay>0){ //don't draw at first request, but wait for a pause
+			if (verbose) Debugg.errln("  storm delay " + stormDelay + " lrrt " + lastRepaintRequestTime + " ccad " + clockCheckAfterDelay);
+			if (lastRepaintRequestTime == 0){ //this is a first request of this batch
+				if (verbose) Debugg.errln("  first delay ");
+				if (!delayFurther()){ //attempt to delay; if unsuccessful then just draw
+					lastRepaintRequestTime = 0;
+					repaintDelayed = false;
+					super.paint(g);
+				}
+			}
+			else if (clockCheckAfterDelay){ //This is the ClockWatcherThread checking in
+				if (System.currentTimeMillis() - lastRepaintRequestTime > stormDelay){ //paint, because there has been a sufficient pause
+					if (verbose) Debugg.errln("  enough time ");
+					lastRepaintRequestTime = 0;
+					repaintDelayed = false;
+					super.paint(g);
+				}
+				else {
+					if (verbose) Debugg.errln("  NOT enough time ");
+					if (!delayFurther()){ //pause not long enough; attempt to delay again
+					repaintDelayed = false;
+					lastRepaintRequestTime = 0;
+					super.paint(g);
+				}
+				}
+
+			}
+			else if (!repaintDelayed) { //no delay, just proceed
+				if (verbose) Debugg.errln("  just paint ");
+				repaintDelayed = false;
+				lastRepaintRequestTime = 0;
+				super.paint(g);
+			}
+		}
+		else { //no storm delay -- just paint
+			//if (verbose) Debugg.errln("   >> diff " + (System.currentTimeMillis() - lastRepaintRequestTime) + " lrt " + lastRepaintRequestTime);
+			//lastRepaintRequestTime = System.currentTimeMillis();
+			//debugNotify(21);
+			lastRepaintRequestTime = 0;
+			super.paint(g);
+		}
+		clockCheckAfterDelay = false;
+	}
+	 * 
+	 */
 	public void update(Graphics g){
 		debugNotify(22);
 		super.update(g);
 	}
-	
+
 	public void superValidate(){
 		debugNotify(0);
 		super.validate();
