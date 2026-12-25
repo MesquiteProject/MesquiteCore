@@ -84,7 +84,7 @@ public class MQTextArea extends TextArea implements MQComponent, Listable, Namea
 
 	void debugNotify(int loc){
 		if (verbose){
-			if (loc != 21)
+			if (name == null || !name.startsWith("LOG"))
 				return;
 			MesquiteWindow w = MesquiteWindow.mesquiteWindowOfComponent(this);
 			if (w == null)
@@ -139,6 +139,7 @@ public class MQTextArea extends TextArea implements MQComponent, Listable, Namea
 				pleaseDraw = false;
 				lastRepaintRequestTime = 0;
 				if (verbose) Debugg.errln("  painting "  + nCount++);
+				debugNotify(23);
 				super.paint(g);
 			}
 			else { //this is a first request of this batch
@@ -150,7 +151,7 @@ public class MQTextArea extends TextArea implements MQComponent, Listable, Namea
 		else { //no storm delay -- just paint
 			//if (verbose) Debugg.errln("   >> diff " + (System.currentTimeMillis() - lastRepaintRequestTime) + " lrt " + lastRepaintRequestTime);
 			//lastRepaintRequestTime = System.currentTimeMillis();
-			//debugNotify(21);
+			debugNotify(21);
 			lastRepaintRequestTime = 0;
 			repaintPending = false;
 			super.paint(g);
