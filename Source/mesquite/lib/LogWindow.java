@@ -52,7 +52,7 @@ public class LogWindow extends ConsoleWindow implements SystemWindow {
 		
 		tA.setLocation(0, bannerHeight);
 		tA.setName("LOG text area");
-		tA.setStormDelay(50);
+		tA.setStormDelay(200);
 		//setBackground(ColorDistribution.paleGoldenRod);
 		setBackground(ColorDistribution.mesquiteBrown);
 		//setBackground(ColorTheme.getInterfaceBackground());
@@ -63,6 +63,14 @@ public class LogWindow extends ConsoleWindow implements SystemWindow {
 	}
 	public boolean permitViewMode(){
 		return false;
+	}
+	/*.................................................................................................................*/
+	/** calls repaint of all components*/
+	public void delayedRepaintAll() {
+		if (tA.verbose) Debugg.errln(" delayedRepaintAll ");
+		tA.repaintDelayed = false;
+		tA.delayJustLifted = true;
+		repaintAll();
 	}
 
 	/** Returns menu location for item to bring the window to the for (0 = custom or don't show; 1 = system area of Windows menu; 2 = after system area of Windows menu)*/

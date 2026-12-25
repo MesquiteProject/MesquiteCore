@@ -43,9 +43,10 @@ public class ClockWatcherThread extends Thread {
 		for (int iw = MesquiteWindow.delayedRepaintQueue.size()-1;  iw>=0; iw--){
 			MesquiteWindow w = (MesquiteWindow)MesquiteWindow.delayedRepaintQueue.elementAt(iw);
 			if (System.currentTimeMillis()>w.drqTime){ 
-				if (!w.disposed() && !w.disposing)
-					w.repaintAll();
 				MesquiteWindow.delayedRepaintQueue.remove(w); //done! remove
+				if (!w.disposed() && !w.disposing){
+					w.delayedRepaintAll();
+				}
 			}
 		}
 	}

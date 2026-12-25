@@ -88,16 +88,16 @@ public class MQTextArea extends TextArea implements MQComponent, Listable, Namea
 				return;
 			MesquiteWindow w = MesquiteWindow.mesquiteWindowOfComponent(this);
 			if (w == null)
-				Debugg.errln("mqt (no window) " + loc + " count " + nCount++ + " " + MesquiteWindow.ancestryOfComponent(this));
+				Debugg.errln("mqt (no window) " + getName() + " " + loc + " count " + nCount++ + " " + MesquiteWindow.ancestryOfComponent(this));
 			else 
-				Debugg.errln("mqt " + w.getTitle() + " " + loc + " count " + nCount++ + " " + MesquiteWindow.ancestryOfComponent(this));
+				Debugg.errln("mqt " + w.getTitle() + " " + getName() + " " + loc + " count " + nCount++ + " " + MesquiteWindow.ancestryOfComponent(this));
 		
 
 		}
 	}
 
 	int nCount = 0;
-	boolean verbose = true;
+	public boolean verbose = false;
 
 	MQComponentHelper helper = new MQComponentHelper(this);
 	public MQComponentHelper getHelper(){
@@ -108,26 +108,34 @@ public class MQTextArea extends TextArea implements MQComponent, Listable, Namea
 		super.repaint();
 	}
 
+	public boolean repaintDelayed = false;
+	public boolean delayJustLifted = false;
 	long lastRepaintTime = 0;
 	long stormDelay = 0;
 	public void setStormDelay(int sD){
 		stormDelay = sD;
 	}
 	public void paint(Graphics g){
-		debugNotify(21);
-		if (stormDelay>0){
+		if (repaintDelayed)
+			return;
+		if (!delayJustLifted && stormDelay>0){
 			if (lastRepaintTime == 0 || System.currentTimeMillis() - lastRepaintTime < stormDelay){
 				MesquiteWindow w = MesquiteWindow.mesquiteWindowOfComponent(this);
 				if (w != null){
-					lastRepaintTime = System.currentTimeMillis();
-					w.addToDelayedRepaintQueue(500);
-					Debugg.errln("ON DELAYED REPAINT QUEUE");
+					//lastRepaintTime = System.currentTimeMillis();
+					repaintDelayed = true;
+					w.addToDelayedRepaintQueue(200);
+					
+					if (verbose) Debugg.errln("ON DELAYED REPAINT QUEUE " + (System.currentTimeMillis() - (lastRepaintTime) + lastRepaintTime) + " lrt " + lastRepaintTime);
 					return;
 				}
 			}
 		}
-		lastRepaintTime = 0;
+		if (verbose) Debugg.errln("   >> diff " + (System.currentTimeMillis() - lastRepaintTime) + " lrt " + lastRepaintTime);
+		lastRepaintTime = System.currentTimeMillis();
+		debugNotify(21);
 		super.paint(g);
+		delayJustLifted = false;
 	}
 	public void update(Graphics g){
 		debugNotify(22);

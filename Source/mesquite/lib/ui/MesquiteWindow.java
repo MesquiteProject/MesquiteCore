@@ -966,6 +966,13 @@ public abstract class MesquiteWindow implements Listable, Commandable, OwnedByMo
 			rpAll(infoBar);
 		}
 	}
+	
+	/*.................................................................................................................*/
+	/** calls repaint of all components*/
+	public void delayedRepaintAll() {
+		repaintAll();
+	}
+
 	/*.................................................................................................................*/
 	/** calls repaint of all components*/
 	public void repaintAll() {

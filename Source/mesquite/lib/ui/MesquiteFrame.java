@@ -1572,7 +1572,6 @@ public class MesquiteFrame extends Frame implements Commandable, MQComponent {
 				//checkAndResetInsets(savedFullW, savedFullH);
 			}
 			else if (doingShow || !isResizable()){
-				Debugg.errln("cR ======1");
 				resetSizesDoingShowCommand.setSuppressLogging(true);
 				resetSizesDoingShowCommand.doItMainThread(null, null, this);
 				/*
@@ -1583,7 +1582,6 @@ public class MesquiteFrame extends Frame implements Commandable, MQComponent {
 				resetSizes(true);*/
 			}
 			else {
-				Debugg.errln("cR ======2");
 				resetSizesSimpleCommand.setSuppressLogging(true);
 				resetSizesSimpleCommand.doItMainThread(null, null, this);
 				//resetSizes(true);
