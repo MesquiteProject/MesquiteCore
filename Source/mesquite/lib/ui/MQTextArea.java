@@ -97,7 +97,7 @@ public class MQTextArea extends TextArea implements MQComponent, Listable, Namea
 	}
 
 	int nCount = 0;
-	public boolean verbose = true;
+	public boolean verbose = false;
 
 	MQComponentHelper helper = new MQComponentHelper(this);
 	public MQComponentHelper getHelper(){
@@ -131,34 +131,10 @@ public class MQTextArea extends TextArea implements MQComponent, Listable, Namea
 		stormDelay = sD;
 	}
 	
-	public void update(Graphics g){
-		if (stormDelay>0){ //don't draw at first request, but wait for a pause
-			if (pleaseDraw){
-				repaintPending = false;
-				pleaseDraw = false;
-				lastRepaintRequestTime = 0;
-				if (verbose) Debugg.errln("  updating "  + nCount++);
-				debugNotify(24);
-				super.update(g);
-			}
-			else { //this is a first request of this batch
-				repaintPending = true;
-				lastRepaintRequestTime = System.currentTimeMillis();
-				if (verbose) Debugg.errln("  DELAYED "  + nCount++);
-			}
-		}
-		else { //no storm delay -- just paint
-			//if (verbose) Debugg.errln("   >> diff " + (System.currentTimeMillis() - lastRepaintRequestTime) + " lrt " + lastRepaintRequestTime);
-			debugNotify(22);
-			lastRepaintRequestTime = 0;
-			repaintPending = false;
-			super.update(g);
-		}
-	}
+	
 	/*-----------------------*/
 	public void paint(Graphics g){
-		super.paint(g);
-		/*
+	
 		if (stormDelay>0){ //don't draw at first request, but wait for a pause
 			if (pleaseDraw){
 				repaintPending = false;
@@ -182,7 +158,7 @@ public class MQTextArea extends TextArea implements MQComponent, Listable, Namea
 			repaintPending = false;
 			super.paint(g);
 		}
-		*/
+		
 	}
 	/*
 	 * public void paint(Graphics g){
