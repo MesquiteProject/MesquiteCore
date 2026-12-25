@@ -111,16 +111,19 @@ public class MQTextArea extends TextArea implements MQComponent, Listable, Namea
 	/* Because of repaint storm in macOS 26+ during live resizing, a storm delay can be set to delay painting
 	 * until after a pause in paint requests.
 	 */
-	boolean delayRepaint = true;
+	boolean repaintPending = false;
+	boolean pleaseDraw = true;
 	//boolean clockCheckAfterDelay = false;
 	long lastRepaintRequestTime = 0;
 	long stormDelay = 0;
 	
 	public void clockWatcherCheck(){
 		//if (verbose) Debugg.errln("  diff "  + (System.currentTimeMillis() - lastRepaintRequestTime));
-		if (System.currentTimeMillis() - lastRepaintRequestTime > stormDelay){
-			delayRepaint = false;
-			//if (verbose) Debugg.errln("  clockWatcherRequest "  );
+		if (!repaintPending){
+		}
+		else if (System.currentTimeMillis() - lastRepaintRequestTime > stormDelay){
+			if (verbose) Debugg.errln("  enabling drawing CWR "  );
+			pleaseDraw = true;
 			repaint();
 		}
 	}
@@ -131,16 +134,17 @@ public class MQTextArea extends TextArea implements MQComponent, Listable, Namea
 	/*-----------------------*/
 	public void paint(Graphics g){
 		if (stormDelay>0){ //don't draw at first request, but wait for a pause
-			if (!delayRepaint){
-				delayRepaint = true;
+			if (pleaseDraw){
+				repaintPending = false;
+				pleaseDraw = false;
 				lastRepaintRequestTime = 0;
-				//if (verbose) Debugg.errln("  not delayed "  );
+				if (verbose) Debugg.errln("  painting "  + nCount++);
 				super.paint(g);
 			}
-			else if (lastRepaintRequestTime == 0){ //this is a first request of this batch
-				delayRepaint = true;
-				//if (verbose) Debugg.errln("  DELAY "  );
+			else { //this is a first request of this batch
+				repaintPending = true;
 				lastRepaintRequestTime = System.currentTimeMillis();
+				if (verbose) Debugg.errln("  DELAYED "  + nCount++);
 			}
 		}
 		else { //no storm delay -- just paint
@@ -148,7 +152,7 @@ public class MQTextArea extends TextArea implements MQComponent, Listable, Namea
 			//lastRepaintRequestTime = System.currentTimeMillis();
 			//debugNotify(21);
 			lastRepaintRequestTime = 0;
-			delayRepaint = false;
+			repaintPending = false;
 			super.paint(g);
 		}
 		//clockCheckAfterDelay = false;

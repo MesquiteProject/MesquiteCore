@@ -52,7 +52,7 @@ public class LogWindow extends ConsoleWindow implements SystemWindow {
 		
 		tA.setLocation(0, bannerHeight);
 		tA.setName("LOG text area");
-		tA.setStormDelay(200);
+		tA.setStormDelay(500);
 		//setBackground(ColorDistribution.paleGoldenRod);
 		setBackground(ColorDistribution.mesquiteBrown);
 		if (MesquiteTrunk.isMacOS() && MesquiteTrunk.getOSXMajorVersion()>15){
