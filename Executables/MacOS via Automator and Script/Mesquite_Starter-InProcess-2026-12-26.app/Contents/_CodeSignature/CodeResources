@@ -6,60 +6,59 @@
 	<dict>
 		<key>Resources/ApplicationStub.icns</key>
 		<data>
-		RYTqh+7iocnEIV8iTs9EgJjEkO4=
+		LOZYuEpkrBOjjjZmQBXiZtOTW4Q=
 		</data>
 		<key>Resources/Assets.car</key>
 		<data>
-		2K+GckNeJsYg0mnsAcuXvxZKJXE=
+		UYUMhqsma0EAQc+6+eKiNCyyPcg=
 		</data>
 		<key>Resources/InfoPlist.loctable</key>
 		<data>
-		KEQC0DFC9lrETWe0E5eVGGsPylc=
+		ad87IC0BGq7/fDjodqk0bVCalG8=
+		</data>
+		<key>Resources/Localizable.loctable</key>
+		<data>
+		O8aSi9J/EMJdHKvuBjYWVQ2osL8=
 		</data>
 	</dict>
 	<key>files2</key>
 	<dict>
 		<key>Resources/ApplicationStub.icns</key>
 		<dict>
-			<key>hash</key>
-			<data>
-			RYTqh+7iocnEIV8iTs9EgJjEkO4=
-			</data>
 			<key>hash2</key>
 			<data>
-			odOqeBevxysHIbR5V5qgZz11qTuV9cL5jKaIcUw3R0I=
+			Iamx57k3a1roZkPWf5XwddZNI74kzUt6gEwgc0qY/Yw=
 			</data>
 		</dict>
 		<key>Resources/Assets.car</key>
 		<dict>
-			<key>hash</key>
-			<data>
-			2K+GckNeJsYg0mnsAcuXvxZKJXE=
-			</data>
 			<key>hash2</key>
 			<data>
-			gYa4GKjsB/mfON5K7obf9w2L4udLpdakQDZ1A65V+WA=
+			a9K24djrq9cAjb+ySeEhS+m1XD5FIcss6H2db18adfs=
 			</data>
 		</dict>
 		<key>Resources/InfoPlist.loctable</key>
 		<dict>
-			<key>hash</key>
-			<data>
-			KEQC0DFC9lrETWe0E5eVGGsPylc=
-			</data>
 			<key>hash2</key>
 			<data>
-			3cSIcj64rHY2k+pLrnrgd1Li6hmbquwgX94QcefajJ8=
+			LjnfkkfAHhQ66t4bgYsAAKpaa2EM7t+rI/GziXdup9Q=
+			</data>
+		</dict>
+		<key>Resources/Localizable.loctable</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			6UVqTUfMPz5ddAd3P41oQaooyzo+p/2hsyy/4itJZwk=
 			</data>
 		</dict>
 		<key>document.wflow</key>
 		<dict>
 			<key>cdhash</key>
 			<data>
-			zOBgAyDXa5HQNsrR1PUAnsjJS0I=
+			cD6wHpyKncNDtPqMXD2RPul2iss=
 			</data>
 			<key>requirement</key>
-			<string>cdhash H"4ed546a407d691f5b94378e7be3b30727d094ec2" or cdhash H"cce0600320d76b91d036cad1d4f5009ec8c94b42"</string>
+			<string>cdhash H"703eb01e9c8a9dc343b4fa8c5c3d913ee9768acb"</string>
 		</dict>
 	</dict>
 	<key>rules</key>

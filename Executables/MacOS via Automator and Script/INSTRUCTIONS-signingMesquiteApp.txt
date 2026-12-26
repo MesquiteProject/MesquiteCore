@@ -1,4 +1,4 @@
-January 2025
+December 2026
 
 First, make sure info.plist lists Mesquite.icns under CFBundleIconFile
 And add Mesquite.icns to Resources
@@ -39,8 +39,8 @@ xcrun notarytool info --keychain-profile "mesquiteApp" SUBMISSION_ID
 xcrun notarytool log --keychain-profile "mesquiteApp" SUBMISSION_ID
 
 e.g.:
-xcrun notarytool info --keychain-profile "mesquiteApp" 08763341-4e26-4d1f-bb8c-00a9834c6fde
-xcrun notarytool log --keychain-profile "mesquiteApp" 08763341-4e26-4d1f-bb8c-00a9834c6fde
+xcrun notarytool info --keychain-profile "mesquiteApp" af5ab386-8162-4b17-b54a-954362a95116
+xcrun notarytool log --keychain-profile "mesquiteApp" af5ab386-8162-4b17-b54a-954362a95116
 
 
 AFTER SIGNED AND NOTARIZED

@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<key>AMApplicationBuild</key>
-	<string>528</string>
+	<string>541</string>
 	<key>AMApplicationVersion</key>
 	<string>2.10</string>
 	<key>AMDocumentVersion</key>
@@ -105,7 +105,7 @@ end run</string>
 				<key>isViewVisible</key>
 				<integer>0</integer>
 				<key>location</key>
-				<string>560.250000:111.000000</string>
+				<string>702.750000:111.000000</string>
 				<key>nibPath</key>
 				<string>/System/Library/Automator/Run AppleScript.action/Contents/Resources/Base.lproj/main.nib</string>
 			</dict>
@@ -217,7 +217,7 @@ end run</string>
 				<key>isViewVisible</key>
 				<integer>0</integer>
 				<key>location</key>
-				<string>560.250000:152.000000</string>
+				<string>702.750000:152.000000</string>
 				<key>nibPath</key>
 				<string>/System/Library/Automator/Set Value of Variable.action/Contents/Resources/Base.lproj/main.nib</string>
 			</dict>
@@ -346,7 +346,7 @@ end run</string>
 				<key>isViewVisible</key>
 				<integer>0</integer>
 				<key>location</key>
-				<string>560.250000:193.000000</string>
+				<string>702.750000:193.000000</string>
 				<key>nibPath</key>
 				<string>/System/Library/Automator/New Folder.action/Contents/Resources/Base.lproj/main.nib</string>
 			</dict>
@@ -450,7 +450,7 @@ end run</string>
 				<key>isViewVisible</key>
 				<integer>0</integer>
 				<key>location</key>
-				<string>560.250000:234.000000</string>
+				<string>702.750000:234.000000</string>
 				<key>nibPath</key>
 				<string>/System/Library/Automator/Run AppleScript.action/Contents/Resources/Base.lproj/main.nib</string>
 			</dict>
@@ -560,7 +560,7 @@ end run</string>
 				<key>isViewVisible</key>
 				<integer>0</integer>
 				<key>location</key>
-				<string>560.250000:275.000000</string>
+				<string>702.750000:275.000000</string>
 				<key>nibPath</key>
 				<string>/System/Library/Automator/Set Value of Variable.action/Contents/Resources/Base.lproj/main.nib</string>
 			</dict>
@@ -689,7 +689,7 @@ end run</string>
 				<key>isViewVisible</key>
 				<integer>0</integer>
 				<key>location</key>
-				<string>560.250000:316.000000</string>
+				<string>702.750000:316.000000</string>
 				<key>nibPath</key>
 				<string>/System/Library/Automator/New Folder.action/Contents/Resources/Base.lproj/main.nib</string>
 			</dict>
@@ -1175,7 +1175,7 @@ end run</string>
 				<key>isViewVisible</key>
 				<integer>0</integer>
 				<key>location</key>
-				<string>560.250000:357.000000</string>
+				<string>702.750000:357.000000</string>
 				<key>nibPath</key>
 				<string>/System/Library/Automator/Rename Finder Items.action/Contents/Resources/Base.lproj/main.nib</string>
 			</dict>
@@ -1287,7 +1287,7 @@ end run</string>
 				<key>isViewVisible</key>
 				<integer>0</integer>
 				<key>location</key>
-				<string>560.250000:398.000000</string>
+				<string>702.750000:398.000000</string>
 				<key>nibPath</key>
 				<string>/System/Library/Automator/Get Value of Variable.action/Contents/Resources/Base.lproj/main.nib</string>
 			</dict>
@@ -1389,7 +1389,7 @@ end run</string>
 				<key>isViewVisible</key>
 				<integer>0</integer>
 				<key>location</key>
-				<string>560.250000:439.000000</string>
+				<string>702.750000:439.000000</string>
 				<key>nibPath</key>
 				<string>/System/Library/Automator/Run AppleScript.action/Contents/Resources/Base.lproj/main.nib</string>
 			</dict>
@@ -1466,7 +1466,7 @@ end run</string>
 
 
 read whereAndWhat #where is Mesquite Folder, and what is the encapsulated path to me
-echo $whereAndWhat &gt; Mesquite_Support_Files/Mesquite_Flex_ScriptInput.txt
+echo $whereAndWhat &gt; Mesquite_Support_Files/Mesquite_ScriptInput.txt
 IFS=':' read -r -a arr &lt;&lt;&lt; "$whereAndWhat"
 JAVALOC=${arr[0]}
 FLAGS=${arr[1]}
@@ -1474,8 +1474,6 @@ MEMORY=${arr[2]}
 PROGARGS=${arr[3]}
 whereAmI=${arr[4]}
 encapsulatedPathToMe=${arr[5]} 
-unencapsulatedPathToMe=$(echo "$encapsulatedPathToMe" | tr '#' '/')
-pathToOpenIcon="Contents/Resources/openMesquite.png"
 
 # read PID previously recorded in file to see if it's still running
 PIDrecorded=$(head -n 1 Mesquite_Support_Files/"$encapsulatedPathToMe"/currentPID.txt)
@@ -1487,23 +1485,26 @@ running="R"
 sleeping="S"
 if [ "$runningOrSleeping" == "$sleeping" ]; 
 then 
-echo "SLEEPING"&gt;&gt; Mesquite_Support_Files/Mesquite_Flex_stdout.txt 
-echo "$PIDrecorded"&gt;&gt; Mesquite_Support_Files/Mesquite_Flex_pid.txt 
+echo "SLEEPING"&gt;&gt; Mesquite_Support_Files/Mesquite_stdout.txt 
+echo "$PIDrecorded"&gt;&gt; Mesquite_Support_Files/Mesquite_pid.txt 
 osascript -e "tell application \"System Events\"" -e "set processList to every process whose unix id is \"${PIDrecorded//\"/\\\"}\"" -e "repeat with proc in processList" -e "set the frontmost of proc to true" -e "end repeat" -e "end tell"
 elif [ "$runningOrSleeping" == "$running" ]; 
 then 
-echo "RUNNING"&gt;&gt; Mesquite_Support_Files/Mesquite_Flex_stdout.txt 
-echo "$PIDrecorded"&gt;&gt; Mesquite_Support_Files/Mesquite_Flex_pid.txt 
+echo "RUNNING"&gt;&gt; Mesquite_Support_Files/Mesquite_stdout.txt
+
+echo "$PIDrecorded"&gt;&gt; Mesquite_Support_Files/Mesquite_pid.txt 
 osascript -e "tell application \"System Events\"" -e "set processList to every process whose unix id is \"${PIDrecorded//\"/\\\"}\"" -e "repeat with proc in processList" -e "set the frontmost of proc to true" -e "end repeat" -e "end tell"
 else
 
 
 if [[ ${#myvar} &lt;1 ]]; #no flags passed in
 	then
+		echo "Starting Mesquite with macOS starter version 2026-12-26" &gt; Mesquite_Support_Files/Mesquite_stdout.txt
 		#Java 9 or above: Following call uses --add-exports, which assumes Java 9 or above. If that fails, we'll later try Java 8
-		nohup "${JAVALOC}" --add-exports java.desktop/com.apple.eawt=ALL-UNNAMED -Xdock:icon="$unencapsulatedPathToMe$pathToOpenIcon" -Xmx${MEMORY}000M -Xss8m -XX:+EnableDynamicAgentLoading -Djava.library.path=lib -Djri.ignore.ule="yes" -jar "$whereAmI/Mesquite.jar" "$encapsulatedPathToMe" -mqflex2 "${PROGARGS}" &gt; Mesquite_Support_Files/Mesquite_Flex_stdout.txt 2&gt;&amp;1 &amp;
+		nohup "${JAVALOC}" --add-exports java.desktop/com.apple.eawt=ALL-UNNAMED -Xdock:icon="$whereAmI/images/openMesquite.png" -Xmx${MEMORY}000M -Xss8m -XX:+EnableDynamicAgentLoading -Djava.library.path=lib -Djri.ignore.ule="yes" -Dsun.java2d.metal=false -Dsun.java2d.opengl=true -jar "$whereAmI/Mesquite.jar" "$encapsulatedPathToMe" -mqflex2 "${PROGARGS}" &gt;&gt; Mesquite_Support_Files/Mesquite_stdout.txt 2&gt;Mesquite_Support_Files/Mesquite_stderr.txt &amp;
 		mesquite_PID=$!
-		echo "CHECKING of Mesquite started with add-exports flag" &gt;&gt; Mesquite_Support_Files/stdout.txt
+		echo "CHECKING of Mesquite started with add-exports flag" &gt;&gt; Mesquite_Support_Files/Mesquite_stdout.txt
+		echo "" &gt;&gt; Mesquite_Support_Files/Mesquite_stdout.txt
 		sleep 1
 		psResults=$(ps -p "$mesquite_PID" -o stat)
 		IN="$psResults"
@@ -1520,16 +1521,18 @@ if [[ ${#myvar} &lt;1 ]]; #no flags passed in
 		fi
 		if [ "$started" ]; 
 		then
-			echo "Mesquite started with add-exports." &gt;&gt; Mesquite_Support_Files/Mesquite_Support_Files/stdout.txt
+			echo "Mesquite started with add-exports." &gt;&gt; Mesquite_Support_Files/Mesquite_Support_Files/Mesquite_stdout.txt
 		else
 			#The add-exports failed; try instead without. This probably means we are starting Java 8
-			echo "Mesquite failed to started with add-exports; attempting without." &gt;&gt; Mesquite_Support_Files/stdout.txt
-			nohup "${JAVALOC}" -Xmx${MEMORY}000M -Xss8m -Djava.library.path=lib -Djri.ignore.ule="yes" -jar "$whereAmI/Mesquite.jar" "$encapsulatedPathToMe" -mqflex2 "${PROGARGS}" &gt; Mesquite_Support_Files/Mesquite_Flex_stdout.txt 2&gt;&amp;1 &amp;
+			echo "MESQUITE FAILED TO STARTED WITH ADD-EXPORTS; ATTEMPTING WITHOUT." &gt;&gt; Mesquite_Support_Files/Mesquite_stdout.txt
+			nohup "${JAVALOC}" -Xmx${MEMORY}000M -Xss8m -Djava.library.path=lib -Djri.ignore.ule="yes" -Xdock:icon="$whereAmI/images/openMesquite.png"  -Dsun.java2d.metal=false -Dsun.java2d.opengl=true -jar "$whereAmI/Mesquite.jar" "$encapsulatedPathToMe" -mqflex2 "${PROGARGS}" &gt; Mesquite_Support_Files/Mesquite_B_stdout.txt 2&gt;Mesquite_Support_Files/Mesquite_B_stderr.txt &amp;
 			mesquite_PID=$!
 		fi
 
 	else #flags passed in; use those
-		nohup "${JAVALOC}" ${FLAGS} -Xmx${MEMORY}000M -Xss8m -Xdock:name="Mesquite" -Xdock:icon="$unencapsulatedPathToMe$pathToOpenIcon" -Djava.library.path=lib -Djri.ignore.ule="yes" -jar "$whereAmI/Mesquite.jar" "$encapsulatedPathToMe" -mqflex2 "${PROGARGS}" &gt; Mesquite_Support_Files/Mesquite_Flex_stdout.txt 2&gt;&amp;1 &amp;
+		echo "Starting Mesquite with macOS starter version 2026-12-26, with user-specified flags" &gt; Mesquite_Support_Files/Mesquite_stdout.txt
+		echo "" &gt;&gt; Mesquite_Support_Files/Mesquite_stdout.txt
+		nohup "${JAVALOC}" ${FLAGS} -Xmx${MEMORY}000M -Xss8m -Xdock:name="Mesquite" -Xdock:icon="$whereAmI/images/openMesquite.png" -Djava.library.path=lib -Djri.ignore.ule="yes" -jar "$whereAmI/Mesquite.jar" "$encapsulatedPathToMe" -mqflex2 "${PROGARGS}" &gt; Mesquite_Support_Files/Mesquite_C_stdout.txt 2&gt;Mesquite_Support_Files/Mesquite_C_stderr.txt &amp;
 		mesquite_PID=$!
 fi
 
@@ -1657,7 +1660,7 @@ fi
 				<key>isViewVisible</key>
 				<integer>1</integer>
 				<key>location</key>
-				<string>560.250000:1100.000000</string>
+				<string>702.750000:1005.000000</string>
 				<key>nibPath</key>
 				<string>/System/Library/Automator/Run Shell Script.action/Contents/Resources/Base.lproj/main.nib</string>
 			</dict>
@@ -1761,7 +1764,7 @@ end run</string>
 				<key>isViewVisible</key>
 				<integer>0</integer>
 				<key>location</key>
-				<string>560.250000:1141.000000</string>
+				<string>702.750000:1046.000000</string>
 				<key>nibPath</key>
 				<string>/System/Library/Automator/Run AppleScript.action/Contents/Resources/Base.lproj/main.nib</string>
 			</dict>
@@ -1871,7 +1874,7 @@ end run</string>
 				<key>isViewVisible</key>
 				<integer>0</integer>
 				<key>location</key>
-				<string>560.250000:1182.000000</string>
+				<string>702.750000:1087.000000</string>
 				<key>nibPath</key>
 				<string>/System/Library/Automator/Set Value of Variable.action/Contents/Resources/Base.lproj/main.nib</string>
 			</dict>
@@ -1881,82 +1884,82 @@ end run</string>
 	</array>
 	<key>connectors</key>
 	<dict>
-		<key>154AF23A-5661-47E2-B86C-E960AA0CA191</key>
-		<dict>
-			<key>from</key>
-			<string>99ABA085-8613-4D21-B7E9-0A892D2C7EF0 - 99ABA085-8613-4D21-B7E9-0A892D2C7EF0</string>
-			<key>to</key>
-			<string>CE280BC0-9DA5-4B7A-B552-B8B9BACF1851 - CE280BC0-9DA5-4B7A-B552-B8B9BACF1851</string>
-		</dict>
-		<key>165A91B8-1CCB-4676-89D7-AE8EE5EA7EE6</key>
-		<dict>
-			<key>from</key>
-			<string>4DC45CD0-786B-4A2A-A319-006E4C2254CD - 4DC45CD0-786B-4A2A-A319-006E4C2254CD</string>
-			<key>to</key>
-			<string>4F14C189-CB3E-41E7-989A-E209FB44368B - 4F14C189-CB3E-41E7-989A-E209FB44368B</string>
-		</dict>
-		<key>2E9877BD-5353-4075-A731-D25DC97DEEBD</key>
-		<dict>
-			<key>from</key>
-			<string>CE280BC0-9DA5-4B7A-B552-B8B9BACF1851 - CE280BC0-9DA5-4B7A-B552-B8B9BACF1851</string>
-			<key>to</key>
-			<string>4DC45CD0-786B-4A2A-A319-006E4C2254CD - 4DC45CD0-786B-4A2A-A319-006E4C2254CD</string>
-		</dict>
-		<key>3A8D2A9F-5D42-4111-BC71-EE772B2D340E</key>
-		<dict>
-			<key>from</key>
-			<string>35565B5A-57E2-4F76-B8E4-02CE4A8CD9B2 - 35565B5A-57E2-4F76-B8E4-02CE4A8CD9B2</string>
-			<key>to</key>
-			<string>59BCA6EA-60BF-47F5-8C7B-221B6D2C77B9 - 59BCA6EA-60BF-47F5-8C7B-221B6D2C77B9</string>
-		</dict>
-		<key>55510010-6E6F-46AE-A7BA-E0F152271228</key>
-		<dict>
-			<key>from</key>
-			<string>B03365C9-D989-4E89-AD9B-7E0E25FC5E4B - B03365C9-D989-4E89-AD9B-7E0E25FC5E4B</string>
-			<key>to</key>
-			<string>4B07F06B-F2E4-49D5-8009-9C558FB1CD61 - 4B07F06B-F2E4-49D5-8009-9C558FB1CD61</string>
-		</dict>
-		<key>6F0FCEEA-4B14-4E21-A740-867FA751D79E</key>
-		<dict>
-			<key>from</key>
-			<string>2528247D-5A8D-4ADD-9481-A0BC58FA668F - 2528247D-5A8D-4ADD-9481-A0BC58FA668F</string>
-			<key>to</key>
-			<string>6C9C82CC-A1E1-45B1-AEF4-6D4AFF533561 - 6C9C82CC-A1E1-45B1-AEF4-6D4AFF533561</string>
-		</dict>
-		<key>9FDBE92B-B3A0-4378-B7E7-A656FD2C8CFD</key>
-		<dict>
-			<key>from</key>
-			<string>4F14C189-CB3E-41E7-989A-E209FB44368B - 4F14C189-CB3E-41E7-989A-E209FB44368B</string>
-			<key>to</key>
-			<string>35565B5A-57E2-4F76-B8E4-02CE4A8CD9B2 - 35565B5A-57E2-4F76-B8E4-02CE4A8CD9B2</string>
-		</dict>
-		<key>A8C70C56-BBA6-4B75-8660-DDC54E98530A</key>
-		<dict>
-			<key>from</key>
-			<string>6C9C82CC-A1E1-45B1-AEF4-6D4AFF533561 - 6C9C82CC-A1E1-45B1-AEF4-6D4AFF533561</string>
-			<key>to</key>
-			<string>99ABA085-8613-4D21-B7E9-0A892D2C7EF0 - 99ABA085-8613-4D21-B7E9-0A892D2C7EF0</string>
-		</dict>
-		<key>BE5116DF-2893-4433-A190-94F8B737289B</key>
+		<key>020545D6-F032-4100-B8DE-276A63DD341F</key>
 		<dict>
 			<key>from</key>
 			<string>F849A9B6-79F4-4C68-8A3B-7EB1D38891CF - F849A9B6-79F4-4C68-8A3B-7EB1D38891CF</string>
 			<key>to</key>
 			<string>68382CD1-D430-4B49-B9DD-A7A6818AB49F - 68382CD1-D430-4B49-B9DD-A7A6818AB49F</string>
 		</dict>
-		<key>D43E05A4-F659-4183-B9A4-F33E6CE01843</key>
+		<key>0819F2B4-589C-427B-9928-B9C833477C29</key>
+		<dict>
+			<key>from</key>
+			<string>CE280BC0-9DA5-4B7A-B552-B8B9BACF1851 - CE280BC0-9DA5-4B7A-B552-B8B9BACF1851</string>
+			<key>to</key>
+			<string>4DC45CD0-786B-4A2A-A319-006E4C2254CD - 4DC45CD0-786B-4A2A-A319-006E4C2254CD</string>
+		</dict>
+		<key>0C4EEA47-2A08-4EED-B2DF-7479A6328019</key>
+		<dict>
+			<key>from</key>
+			<string>6C9C82CC-A1E1-45B1-AEF4-6D4AFF533561 - 6C9C82CC-A1E1-45B1-AEF4-6D4AFF533561</string>
+			<key>to</key>
+			<string>99ABA085-8613-4D21-B7E9-0A892D2C7EF0 - 99ABA085-8613-4D21-B7E9-0A892D2C7EF0</string>
+		</dict>
+		<key>165D3402-2305-4349-9448-C1DDD37E1C49</key>
+		<dict>
+			<key>from</key>
+			<string>2528247D-5A8D-4ADD-9481-A0BC58FA668F - 2528247D-5A8D-4ADD-9481-A0BC58FA668F</string>
+			<key>to</key>
+			<string>6C9C82CC-A1E1-45B1-AEF4-6D4AFF533561 - 6C9C82CC-A1E1-45B1-AEF4-6D4AFF533561</string>
+		</dict>
+		<key>21D47095-8FF0-44AE-BBC9-BDF241194055</key>
+		<dict>
+			<key>from</key>
+			<string>59BCA6EA-60BF-47F5-8C7B-221B6D2C77B9 - 59BCA6EA-60BF-47F5-8C7B-221B6D2C77B9</string>
+			<key>to</key>
+			<string>F849A9B6-79F4-4C68-8A3B-7EB1D38891CF - F849A9B6-79F4-4C68-8A3B-7EB1D38891CF</string>
+		</dict>
+		<key>2CBE9D08-13D1-4AC3-BF52-0829E8ED1ECD</key>
+		<dict>
+			<key>from</key>
+			<string>99ABA085-8613-4D21-B7E9-0A892D2C7EF0 - 99ABA085-8613-4D21-B7E9-0A892D2C7EF0</string>
+			<key>to</key>
+			<string>CE280BC0-9DA5-4B7A-B552-B8B9BACF1851 - CE280BC0-9DA5-4B7A-B552-B8B9BACF1851</string>
+		</dict>
+		<key>6A30A12B-A95C-4391-A89C-C6A2A87977EF</key>
+		<dict>
+			<key>from</key>
+			<string>B03365C9-D989-4E89-AD9B-7E0E25FC5E4B - B03365C9-D989-4E89-AD9B-7E0E25FC5E4B</string>
+			<key>to</key>
+			<string>4B07F06B-F2E4-49D5-8009-9C558FB1CD61 - 4B07F06B-F2E4-49D5-8009-9C558FB1CD61</string>
+		</dict>
+		<key>C77598DF-CDF0-4286-8793-85DF49D6D834</key>
+		<dict>
+			<key>from</key>
+			<string>35565B5A-57E2-4F76-B8E4-02CE4A8CD9B2 - 35565B5A-57E2-4F76-B8E4-02CE4A8CD9B2</string>
+			<key>to</key>
+			<string>59BCA6EA-60BF-47F5-8C7B-221B6D2C77B9 - 59BCA6EA-60BF-47F5-8C7B-221B6D2C77B9</string>
+		</dict>
+		<key>D29AA47B-F80F-46A0-8587-A145432E9C88</key>
+		<dict>
+			<key>from</key>
+			<string>4DC45CD0-786B-4A2A-A319-006E4C2254CD - 4DC45CD0-786B-4A2A-A319-006E4C2254CD</string>
+			<key>to</key>
+			<string>4F14C189-CB3E-41E7-989A-E209FB44368B - 4F14C189-CB3E-41E7-989A-E209FB44368B</string>
+		</dict>
+		<key>D3337C7C-59E2-4242-85D9-6FA669B2761F</key>
 		<dict>
 			<key>from</key>
 			<string>4B07F06B-F2E4-49D5-8009-9C558FB1CD61 - 4B07F06B-F2E4-49D5-8009-9C558FB1CD61</string>
 			<key>to</key>
 			<string>2528247D-5A8D-4ADD-9481-A0BC58FA668F - 2528247D-5A8D-4ADD-9481-A0BC58FA668F</string>
 		</dict>
-		<key>EFF8A809-EF6D-4E95-A0F6-40C75531FEF1</key>
+		<key>D81E31BA-F22D-420E-8EE3-8BD61262F4A6</key>
 		<dict>
 			<key>from</key>
-			<string>59BCA6EA-60BF-47F5-8C7B-221B6D2C77B9 - 59BCA6EA-60BF-47F5-8C7B-221B6D2C77B9</string>
+			<string>4F14C189-CB3E-41E7-989A-E209FB44368B - 4F14C189-CB3E-41E7-989A-E209FB44368B</string>
 			<key>to</key>
-			<string>F849A9B6-79F4-4C68-8A3B-7EB1D38891CF - F849A9B6-79F4-4C68-8A3B-7EB1D38891CF</string>
+			<string>35565B5A-57E2-4F76-B8E4-02CE4A8CD9B2 - 35565B5A-57E2-4F76-B8E4-02CE4A8CD9B2</string>
 		</dict>
 	</dict>
 	<key>variables</key>

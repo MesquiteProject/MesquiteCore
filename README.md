@@ -68,7 +68,7 @@ You may want to put the alias to Mesquite_Starter on your desktop or dock or tas
 
 ***
 ### Moving your built version of Mesquite
-Once you have built version of Mesquite, including the extra packages, you may want to move it to another computer without going through the whole process again in that other computer.
+Once you have built Mesquite and the extra packages in Eclipse, you may want to move it to another computer without going through the whole process again in that other computer.
 
 ***
 ### Download and link extra packages
