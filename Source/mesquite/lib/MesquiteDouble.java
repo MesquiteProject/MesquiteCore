@@ -112,6 +112,12 @@ public class MesquiteDouble implements Listable, Nameable {
 		else
 			return unassigned;
 	}
+	
+	public static double useIfNotCombinable(double d, double useInstead){
+		if (!isCombinable(d))
+			return useInstead;
+		return d;
+	}
 	/*--------------------------------CONVERSION--------------------------*/
 	/** Returns the double conversion of the passed integer, considering
 	unassigned, infinite etc. values */

@@ -37,6 +37,7 @@ import java.awt.geom.Path2D;
 import java.awt.geom.Rectangle2D;
 import java.awt.geom.RoundRectangle2D;
 
+import mesquite.lib.Debugg;
 import mesquite.lib.MesquiteDouble;
 import mesquite.lib.MesquiteMessage;
 import mesquite.lib.MesquiteThread;
@@ -61,13 +62,48 @@ public class GraphicsUtil {
 		if (w != null && (!w.isVisible() || !w.isFrontMostInLocation()))
 			return true;
 		return false; */
-	}/*_________________________________________________*/
+	}
+	/*_________________________________________________*/
 	public static void drawString(Graphics g, String s, double x, double y) {
 		if (!(g instanceof Graphics2D)){
 			g.drawString(s, (int)x, (int)y);
 			return;
 		}
 		Graphics2D g2 = (Graphics2D)g;
+		g2.drawString(s, (float)x, (float)y);
+	}
+	/*_________________________________________________*/
+	public static void drawStringOverTransparentRectangle(Graphics g, String s, double x, double y, int centerX, int centerY, double buffer, Color color, float opacity) {
+		FontMetrics fm = g.getFontMetrics(g.getFont());
+		int w = fm.stringWidth(s);
+		int above = fm.getMaxAscent();
+		int below = fm.getMaxDescent();
+		if (centerX==1) //0 use x raw; 1 center; 2 right justify
+			x = x - w/2;
+		else if (centerX == 2)
+			x = x - w - buffer;
+		if (centerY==1)//0 use x raw; 1 center; 2 top justify; 3 bottom justify
+			y = y + above/2;
+		else if (centerY == 2)
+			y = y + above;
+		else if (centerY == 3)
+			y = y - below;
+		Color oldColor = g.getColor();
+		g.setColor(color);
+		if (!(g instanceof Graphics2D)){
+			g.fillRect((int)(x-buffer), (int)(y-buffer-above), (int)(buffer*2+w), (int)(buffer*2+above+below));
+			g.setColor(oldColor);
+			g.drawString(s, (int)x, (int)y);
+			return;
+		}
+		Graphics2D g2 = (Graphics2D)g;
+		Composite composite = ColorDistribution.getComposite(g);
+		Composite tra = AlphaComposite.getInstance(AlphaComposite.SRC_OVER, opacity);
+		ColorDistribution.setComposite(g, tra);		
+		Rectangle2D rect = new Rectangle2D.Double(x-buffer, y-buffer-above, buffer*2+w, buffer*2+above+below);
+		g2.fill(rect);
+		ColorDistribution.setComposite(g, composite);		
+		g.setColor(oldColor);
 		g2.drawString(s, (float)x, (float)y);
 	}
 	/*_________________________________________________*/
@@ -461,7 +497,6 @@ public class GraphicsUtil {
 			return -1;
 		return fm.getMaxAscent()+ fm.getMaxDescent();
 	}
-
 	/* ............................................................................................................... */
 	/** Given the coordinates of the start and end of a line, returns the value of x at the middle of the line */
 	public static double xCenterOfLine(double x1, double y1, double x2, double y2) {
@@ -874,6 +909,7 @@ public class GraphicsUtil {
 		g.setColor(color);
 		g.fillRect(x,y,w, h);
 		ColorDistribution.setComposite(g, composite);		
+		g.setColor(oldColor);
 	}
 	public static void fillTransparentOval5 (Graphics g, double x, double y, double w, double h, Color color) {
 		Composite composite = ColorDistribution.getComposite(g);
