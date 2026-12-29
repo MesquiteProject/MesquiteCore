@@ -229,7 +229,7 @@ public class TreesFromSelMatrices extends CharMatricesListUtilityPrimary {
 							if (t instanceof MesquiteTree){
 								MesquiteTree tM = (MesquiteTree)t;
 								tM.setName(data.getName() + num + ".tree");
-								tM.attach(new MesquiteString("fromMatrix", data.getName()));
+								tM.attachIfUniqueNameAndClass(new MesquiteString("fromMatrix", data.getName()));
 							}
 						}
 					}

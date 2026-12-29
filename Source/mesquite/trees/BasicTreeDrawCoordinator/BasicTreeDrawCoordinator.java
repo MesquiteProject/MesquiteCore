@@ -917,6 +917,9 @@ class BasicTreeDisplay extends TreeDisplay  implements KeyListener {
 					((DrawTreeCoordinator)ownerModule).getNamesTask().drawNames(this, tree, dRoot, g);
 				stage = 7;
 				if (bailOut(initialPending)) return;
+				drawAllLateExtras(tree, dRoot, g);
+				stage = 8;
+				if (bailOut(initialPending)) return;
 
 			}
 			catch (Throwable e){

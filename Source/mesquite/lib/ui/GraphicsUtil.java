@@ -73,7 +73,7 @@ public class GraphicsUtil {
 		g2.drawString(s, (float)x, (float)y);
 	}
 	/*_________________________________________________*/
-	public static void drawStringOverTransparentRectangle(Graphics g, String s, double x, double y, int centerX, int centerY, double buffer, Color color, float opacity) {
+	public static void drawStringOverTransparentRectangle(Graphics g, String s, double x, double y, int centerX, int centerY, double buffer, Color color, float opacity, boolean border) {
 		FontMetrics fm = g.getFontMetrics(g.getFont());
 		int w = fm.stringWidth(s);
 		int above = fm.getMaxAscent();
@@ -105,6 +105,8 @@ public class GraphicsUtil {
 		ColorDistribution.setComposite(g, composite);		
 		g.setColor(oldColor);
 		g2.drawString(s, (float)x, (float)y);
+		if (border)
+			drawRect(g, x-buffer, y-buffer-above, buffer*2+w, buffer*2+above+below, 0.5F);
 	}
 	/*_________________________________________________*/
 	public static void drawString(Graphics2D g2, String s, double x, double y) {

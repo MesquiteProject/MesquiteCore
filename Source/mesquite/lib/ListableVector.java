@@ -615,6 +615,27 @@ public class ListableVector extends FileElement implements StringLister, Command
 		}
 		return -1;
 	}
+	public static int indexOfByNameAndClass(Vector v, Object target){
+		if (target == null || v == null)
+			return -1;
+		String name = null;
+		if (target instanceof String)
+			name = (String)target;
+		else if (target instanceof Listable)
+			name = ((Listable)target).getName();
+		else 
+			return -1;
+		if (name == null)
+			return -1;
+		for (int i=0; i<v.size(); i++) {
+			Object obj = v.elementAt(i);
+			if (obj instanceof Listable)
+
+				if (target.getClass() == obj.getClass() && name.equals(((Listable)obj).getName()))
+					return i;
+		}
+		return -1;
+	}
 	public static int indexOfByName(Vector v, Object target){
 		if (target == null || v == null)
 			return -1;

@@ -166,7 +166,7 @@ public class TreeDisplay extends TaxaTreeDisplay  {
 	/**  Is the orientation fixed, or can reorientation be done?*/
 	private boolean allowReorient = true;
 	private MesquiteInteger highlightedBranch  = new MesquiteInteger(0);
-	MesquiteCommand recalcCommand;
+	MesquiteCommand recalcCommand, repaintCommand;
 
 
 	public TreeDisplay (MesquiteModule ownerModule, Taxa taxa) { 
@@ -175,6 +175,8 @@ public class TreeDisplay extends TaxaTreeDisplay  {
 		branchColorDimmed = Color.lightGray;
 		recalcCommand = new MesquiteCommand("redoCalculations", this);
 		recalcCommand.setSuppressLogging(true); 
+		repaintCommand = new MesquiteCommand("repaint", this);
+		repaintCommand.setSuppressLogging(true); 
 	}
 
 	public static final int DRAWULTRAMETRIC = 0; //	
@@ -502,12 +504,20 @@ public class TreeDisplay extends TaxaTreeDisplay  {
 	public void redoCalculationsMainThread(){
 		recalcCommand.doItMainThread(null, null, null); 
 		}
-	
+	public void repaintMainThread(){
+		repaintCommand.doItMainThread(null, null, null); 
+		}
+
 	public Object doCommand(String commandName, String arguments, CommandChecker checker) {
 		if (checker.compare(this.getClass(), "Recalculates node positions", "[]", commandName, "redoCalculations")) {
 			if (!(Thread.currentThread() instanceof ProjectReadThread)){
 				redoCalculations(134618);
 				pleaseUpdate();
+			}
+		}
+		else	if (checker.compare(this.getClass(), "Repaints", "[]", commandName, "repaint")) {
+			if (!(Thread.currentThread() instanceof ProjectReadThread)){
+				repaint();
 			}
 		}
 		else return super.doCommand(commandName, arguments, checker);
@@ -893,7 +903,7 @@ public class TreeDisplay extends TaxaTreeDisplay  {
 					g.setClip(clip);
 				}
 			}
-			//LATE
+			/*//LATE
 			e = extras.elements();
 			while (e.hasMoreElements()) {
 				Object obj = e.nextElement();
@@ -908,11 +918,36 @@ public class TreeDisplay extends TaxaTreeDisplay  {
 					g.setClip(clip);
 				}
 			}
+			*/
 		}
 		if (notice!=null)
 			g.drawString(notice, 6, getBounds().height-6);
 		if (drawFrame)
 			g.drawRoundRect(0, 0, getBounds().width, getBounds().height, 10, 10);
+	}
+	public void drawAllLateExtras(Tree tree, int drawnRoot, Graphics g) {
+		if (tree == null || tree.getTaxa().isDoomed())
+			return;
+		if (!GraphicsUtil.OKToDrawTreeExtrasOnMesquiteThread())
+			return;
+		if (extras != null) {
+			Enumeration e = extras.elements();
+			//LATE
+			e = extras.elements();
+			while (e.hasMoreElements()) {
+				Object obj = e.nextElement();
+				TreeDisplayExtra ex = (TreeDisplayExtra)obj;
+				if (ex instanceof TreeDisplayLateExtra){
+					if (ownerModule==null || ownerModule.isDoomed()) 
+						return;
+					Shape clip = g.getClip();
+					if (!ex.pleaseDontNullClip())
+						g.setClip(null);
+					ex.drawOnTree(tree, drawnRoot, g);
+					g.setClip(clip);
+				}
+			}
+		}
 	}
 	public void printAllBackgroundExtras(Tree tree, int drawnRoot, Graphics g) {
 		if (tree == null || tree.getTaxa().isDoomed())

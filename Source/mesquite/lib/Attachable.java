@@ -78,6 +78,15 @@ public abstract class Attachable extends Listened implements HTMLDescribable {
 			return;
 		attachments.addElement(obj);
 	}
+	public void attachIfUniqueNameAndClass(Object obj){
+		if (obj == null)
+			return;
+		if (attachments==null)
+			attachments = new Vector();
+		if (ListableVector.indexOfByNameAndClass(attachments, obj)>=0)
+			return;
+		attachments.addElement(obj);
+	}
 	public void detach(Object obj){
 		if (obj == null)
 			return;
