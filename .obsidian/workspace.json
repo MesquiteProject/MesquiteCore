@@ -23,8 +23,26 @@
               "icon": "lucide-file",
               "title": "README"
             }
+          },
+          {
+            "id": "6571faf7068e8d3a",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "file:/Users/wmaddisn/bin/phylter/phylter-dev-main/README.md",
+                "mode": "source",
+                "source": false,
+                "backlinks": null,
+                "propertiesDisplay": null,
+                "inlineTitle": null
+              },
+              "icon": "lucide-file",
+              "title": "README"
+            }
           }
-        ]
+        ],
+        "currentTab": 1
       }
     ],
     "direction": "vertical"
@@ -102,7 +120,7 @@
             "state": {
               "type": "backlink",
               "state": {
-                "file": "README.md",
+                "file": "file:/Users/wmaddisn/bin/phylter/phylter-dev-main/README.md",
                 "collapseAll": false,
                 "extraContext": false,
                 "sortOrder": "alphabetical",
@@ -190,7 +208,7 @@
       "bases:Create new base": false
     }
   },
-  "active": "5a4f36baaaad9c74",
+  "active": "6571faf7068e8d3a",
   "lastOpenFiles": [
     "MDImages/debug.png",
     "Mesquite_Folder/apps/trimal-1.5-macos-x86.app/Contents/Resources/appinfo.xml",

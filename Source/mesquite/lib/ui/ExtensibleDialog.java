@@ -1469,15 +1469,16 @@ public class ExtensibleDialog extends MesquiteDialog implements ActionListener, 
 		return addLabel(s,alignment,true,false);
 	}
 	/*.................................................................................................................*/
-	public void addLargeOrSmallTextLabel (String message) {
+	public Object addLargeOrSmallTextLabel (String message) {
 		if (message!=null) {
 			int totalLength = StringUtil.getStringDrawLength(getParentDialog(), message);
 			Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
 			if (totalLength>(screenSize.width/4) || message.indexOf("\n")>=0 || message.indexOf("\r")>=0)
-				addLargeTextLabel(message); // can be way too wide
+				return addLargeTextLabel(message); // can be way too wide
 			else
-				addLabel(message);
+				return addLabel(message);
 		}
+		return null;
 	}
 
 
