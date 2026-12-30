@@ -230,7 +230,7 @@ public class MultiTreeWindowMaker extends FileAssistantT implements TreeDisplayH
 	public void showTree(int whichTree){
 		if (multiTreeWindow == null)
 			return;
-		multiTreeWindow.setFirstTree(whichTree, true);
+		multiTreeWindow.setFirstTree(whichTree/multiTreeWindow.numColumns*multiTreeWindow.numColumns, true);
 	}
 	/* ................................................................................................................. */
 	/** because TreeWindowWShowTree */
@@ -1017,7 +1017,7 @@ void setFirstTree(int treeNum){
 /*.................................................................................................................*/
 	void setFirstTree(int treeNum, boolean setScroll){
 		sizeDisplays(false);
-		
+
 		firstTree = treeNum;
 		trees.removeAllElements(false);
 		for (int itree=0; itree<(maxDisplays); itree++) { //Debugg.println: this should not do max, but current number. Redo this if # displays changes
@@ -1043,7 +1043,7 @@ void setFirstTree(int treeNum){
 			}
 		}
 		if (setScroll){
-			treeScroll.setValue(firstTree); 
+			treeScroll.setValue(firstTree/numColumns); 
 		}
 		sizeDisplays(false);
 	}
