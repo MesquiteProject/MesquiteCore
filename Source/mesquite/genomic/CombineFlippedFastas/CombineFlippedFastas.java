@@ -17,6 +17,7 @@ package mesquite.genomic.CombineFlippedFastas;
 import java.awt.Checkbox;
 import java.awt.Label;
 import java.io.File;
+import java.util.Vector;
 
 import mesquite.categ.lib.DNAData;
 import mesquite.categ.lib.DNAState;
@@ -226,6 +227,7 @@ public class CombineFlippedFastas extends GeneralFileMakerMultiple {
 		overallTime.start();
 		if (directory!=null) {
 			if (directory.exists() && directory.isDirectory()) {
+				Vector pausables = pauseAllPausables();
 				int origNumMatrices = project.getNumberCharMatrices();
 				boolean[] matrixChanged = new boolean[origNumMatrices];
 				getProject().setNotificationsOnOff(false);
@@ -478,6 +480,7 @@ public class CombineFlippedFastas extends GeneralFileMakerMultiple {
 							((CharacterData)datas.elementAt(i)).notifyListeners(this,  new Notification(MesquiteListener.DATA_CHANGED));
 					}
 				}
+				unpauseAllPausables(pausables);
 			}
 		}
 		decrementNEXUSBlockSortSuppression();

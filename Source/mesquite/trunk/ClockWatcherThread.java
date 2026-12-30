@@ -21,6 +21,7 @@ import mesquite.lib.MesquiteThread;
 import mesquite.lib.MesquiteTrunk;
 import mesquite.lib.StringUtil;
 import mesquite.lib.ui.MesquiteDialog;
+import mesquite.lib.ui.MesquiteFrame;
 import mesquite.lib.ui.MesquiteWindow;
 import mesquite.lib.ui.ProgressIndicator;
 
@@ -42,12 +43,21 @@ public class ClockWatcherThread extends Thread {
 		for (int iw = MesquiteWindow.delayedRepaintQueue.size()-1;  iw>=0; iw--){
 			MesquiteWindow w = (MesquiteWindow)MesquiteWindow.delayedRepaintQueue.elementAt(iw);
 			if (System.currentTimeMillis()>w.drqTime){ 
-				if (!w.disposed() && !w.disposing)
-					w.repaintAll();
 				MesquiteWindow.delayedRepaintQueue.remove(w); //done! remove
+				if (!w.disposed() && !w.disposing){
+					w.delayedRepaintAll();
+				}
 			}
 		}
 	}
+	void checkCheckableWindows(){
+		//Repainting any window on special repaint queue
+		for (int iw = MesquiteWindow.windowCheckQueue.size()-1;  iw>=0; iw--){
+			MesquiteWindow w = (MesquiteWindow)MesquiteWindow.windowCheckQueue.elementAt(iw);
+			w.clockWatcherChecking();
+		}
+	}
+	
 	public String toString(){
 		return "ClockWatcherThread " + super.toString();
 	}
@@ -70,6 +80,7 @@ public class ClockWatcherThread extends Thread {
 				try {
 					Thread.sleep(sleepTime/numBoutsPerSleep);  
 					doDelayedRepaints();
+					checkCheckableWindows();
 				}
 				catch (InterruptedException e){
 					Thread.currentThread().interrupt();

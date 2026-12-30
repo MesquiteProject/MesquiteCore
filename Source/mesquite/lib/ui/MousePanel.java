@@ -50,6 +50,7 @@ import java.util.Vector;
 
 import mesquite.lib.CommandChecker;
 import mesquite.lib.Commandable;
+import mesquite.lib.Debugg;
 import mesquite.lib.FileDirtier;
 import mesquite.lib.MesquiteCommand;
 import mesquite.lib.MesquiteDropListener;
@@ -615,6 +616,7 @@ public class MousePanel extends MQPanel implements Commandable, FileDirtier, Mou
 	}
 	/*...............................................................................................................*/
 	public void mouseMoved(MouseEvent e) {
+		//Debugg.errln("@ mousepanel");
 		if (MesquiteDialog.currentWizard != null){
 			return;
 		}

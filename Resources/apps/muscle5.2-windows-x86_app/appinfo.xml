@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mesquite>
+  <externalCommunication version="1">
+    <appinfo>
+      <appname>MUSCLE</appname>
+      <appvariant>v5</appvariant>
+      <compiledas>windows.x86</compiledas>
+      <path>muscle-windows-v5.2.exe</path>
+      <version>5.2</version>
+      <URL>https://drive5.com/muscle5/</URL>
+      <licenseURL>
+      https://www.gnu.org/licenses/gpl-3.0.txt
+      </licenseURL>
+      <citationURL>https://drive5.com/muscle5/manual/citation.html</citationURL>
+    </appinfo>
+  </externalCommunication>
+</mesquite>

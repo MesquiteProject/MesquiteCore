@@ -248,9 +248,11 @@ public class ModuleLoader {
 			String line = Mesquite.correctClassPath(pathsFileContents[i]);
 			if (!StringUtil.blank(line) && !line.startsWith("#")){
 				String path = MesquiteFile.composePath(relativeTo, line) ; //here you pass the ith thing in the list
-				ClassLoader loader = getClassLoaderForDirectory(path, "");
-				mesquite.logln("\n\nAdditional modules loaded from " + path);
+				if (MesquiteFile.fileOrDirectoryExists(path)){
+					ClassLoader loader = getClassLoaderForDirectory(path, "");
+				mesquite.logln("\n\nAdditional modules loading from " + path);
 				getModules(loader, "mesquite", path+ MesquiteFile.fileSeparator  + "mesquite", "", 0, null, false, true);  //do the directories in config
+				}
 			}
 		}
 

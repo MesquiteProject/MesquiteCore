@@ -3522,7 +3522,7 @@ and the tree has been rerooted. Properties that belong to nodes implicitly have 
 		for (int d = 1; d<getNumNodeSpaces(); d++)
 			if (b.isBitOn(d))
 				return d;
-		return 0;
+		return -1;
 	}
 	public boolean anyUpsideDownProperties(){
 		int original = getOriginalRootDaughter();
@@ -3549,6 +3549,25 @@ and the tree has been rerooted. Properties that belong to nodes implicitly have 
 		if (v.size() == 0)
 			return null;
 		return v;
+	}
+	public boolean isPropertyUpsideDown(NameReference nr){
+		int original = getOriginalRootDaughter();
+		if (!nodeExists(original))
+			return false;
+		int step = motherOfNode(original);
+		while (nodeExists(step) && step != getRoot()){
+			if (isAssociateWithBetweennessAtNode(nr, step, false))
+				return true;
+			step = motherOfNode(step);
+		}
+		return false;
+	}
+	public boolean hasTreeBeenRerootedSinceStamped(){
+		int original = getOriginalRootDaughter();
+		if (!nodeExists(original))
+			return false;
+		int step = motherOfNode(original);
+		return step != getRoot();
 	}
 	public void stampRootIfNodeOrientedProperties(){
 		if (getAssociatedBits(originalRootNameRef) != null) //original root has already been stamped 

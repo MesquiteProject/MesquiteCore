@@ -24,6 +24,7 @@ public class AppInformationFile implements Listable {
 	String citation;
 	String otherProperties;
 	String appsFilePath;
+	String appsDirectory;
 	boolean primary = true;
 	static final int infoFileVersion = 1;
 	String appNameWithinAppsDirectory;
@@ -31,7 +32,8 @@ public class AppInformationFile implements Listable {
 	static String externalCommunicationXMLTag = "externalCommunication";
 
 
-	public AppInformationFile(String appNameWithinAppsDirectory) {
+	public AppInformationFile(String appsDirectory, String appNameWithinAppsDirectory) {
+		this.appsDirectory = appsDirectory;
 		this.appNameWithinAppsDirectory = appNameWithinAppsDirectory;
 	}
 	
@@ -62,7 +64,7 @@ public class AppInformationFile implements Listable {
 
 	/*.................................................................................................................*/
 	public boolean processAppInfoFile(){
-		appsFilePath = MesquiteFile.getPathWithSingleSeparatorAtEnd(MesquiteTrunk.appsDirectory) +appNameWithinAppsDirectory +MesquiteFile.fileSeparator;
+		appsFilePath = MesquiteFile.getPathWithSingleSeparatorAtEnd(appsDirectory) +appNameWithinAppsDirectory +MesquiteFile.fileSeparator;
 		if (!appForThisOS()){
 			return false;
 		}

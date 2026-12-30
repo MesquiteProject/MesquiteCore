@@ -1087,7 +1087,7 @@ class ShowMatrixLinkedExtra extends TreeDisplayExtra implements TreeDisplayBkgdE
 						linkedMatrix.deassign(ic, it);
 					}
 					linkedMatrix.notifyListeners(this, new Notification(MesquiteListener.DATA_CHANGED));
-
+					treeDisplay.repaint();
 				}
 			}
 			return null;

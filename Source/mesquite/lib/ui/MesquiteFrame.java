@@ -63,7 +63,7 @@ import mesquite.lib.simplicity.InterfaceManager;
 /** an intermediary class that can be changed to extend Panel versus Frame, to allow embedding versus not 
 UNEMBEDDED VERSION */
 public class MesquiteFrame extends Frame implements Commandable, MQComponent {
-
+	public static Vector frames = new Vector();
 	Vector windows;
 	Vector orderedWindows;
 	MesquiteWindow frontWindow;
@@ -109,6 +109,7 @@ public class MesquiteFrame extends Frame implements Commandable, MQComponent {
 		super();
 		this.backgroundColor = backgroundColor;
 		totalCreated++;
+		frames.addElement(this);
 		id = numTotal++;
 		if (MesquiteTrunk.isMacOSXPanther33())
 			compacted = false;
@@ -339,6 +340,7 @@ public class MesquiteFrame extends Frame implements Commandable, MQComponent {
 		}
 		project = null;
 		windows = null;
+		frames.removeElement(this);
 	}
 	static int countSMB = 0;
 	public void setMenuBar(MenuBar mbar) {
@@ -1334,6 +1336,7 @@ public class MesquiteFrame extends Frame implements Commandable, MQComponent {
 			setSize(totalNeededWidth, totalNeededHeight);
 
 		}
+	//	Debugg.printStackTrace("@");
 		saveFullDimensions();
 		storeInsets(insets);
 		int effectiveResourcesWidth = resourcesWidth;
@@ -1516,6 +1519,10 @@ public class MesquiteFrame extends Frame implements Commandable, MQComponent {
 			resetSizes(true);
 
 		}
+		else if (checker.compare(getClass(), "Requests checkAndResetInsets", null, commandName, "checkInsets")) {
+
+			checkAndResetInsets(savedFullW, savedFullH);
+		}
 		else if (checker.compare(getClass(), "Requests resetSizes", null, commandName, "resetSizesSimple")) {
 
 			resetSizes(true);
@@ -1523,7 +1530,7 @@ public class MesquiteFrame extends Frame implements Commandable, MQComponent {
 		return null;
 	}
 
-
+	
 	private boolean checkAndResetInsets(int width, int height){
 		Insets insets = getInsets();
 		if (oldInsetTop!=insets.top || oldInsetBottom !=insets.bottom || oldInsetRight!= insets.right || oldInsetLeft != insets.left) {
@@ -1543,8 +1550,11 @@ public class MesquiteFrame extends Frame implements Commandable, MQComponent {
 		storeInsets(insets);
 		return false;
 	}
-	MesquiteCommand resetSizesSimpleCommand = new MesquiteCommand("resetSizesSimple", this);
-	MesquiteCommand resetSizesDoingShowCommand = new MesquiteCommand("resetSizesDoingShow", this);
+	public MesquiteCommand resetSizesSimpleCommand = new MesquiteCommand("resetSizesSimple", this);
+	public MesquiteCommand resetSizesDoingShowCommand = new MesquiteCommand("resetSizesDoingShow", this);
+	public MesquiteCommand checkInsetsCommand = new MesquiteCommand("checkInsets", this);
+	
+	
 	/*.................................................................................................................*/
 	class MWCE extends ComponentAdapter{
 		MesquiteFrame f;
@@ -1557,7 +1567,9 @@ public class MesquiteFrame extends Frame implements Commandable, MQComponent {
 				return;
 
 			if (savedFullH== getBounds().height&& savedFullW == getBounds().width) {
-				checkAndResetInsets(savedFullW, savedFullH);
+						checkInsetsCommand.setSuppressLogging(true);
+						checkInsetsCommand.doItMainThread(null, null, this);
+				//checkAndResetInsets(savedFullW, savedFullH);
 			}
 			else if (doingShow || !isResizable()){
 				resetSizesDoingShowCommand.setSuppressLogging(true);

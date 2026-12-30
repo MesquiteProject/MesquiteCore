@@ -36,7 +36,7 @@ import mesquite.lib.StringUtil;
 /* ======================================================================== */
 /** A window that displays text.  Yet to do: make it editable or not, have getText, etc.. */
 public class MesquiteTextWindow extends MesquiteWindow implements FocusListener {
-	protected TextArea tA;
+	protected MQTextArea tA;
 	String assignedTitle;
 	MesquiteCommand copyCommand;
 	MesquiteCommand pasteCommand = null;
@@ -52,6 +52,7 @@ public class MesquiteTextWindow extends MesquiteWindow implements FocusListener 
 			tA= new MQTextArea("", 50, 50,  TextArea.SCROLLBARS_VERTICAL_ONLY);
 		else
 			tA= new MQTextArea("", 50, 50,  TextArea.SCROLLBARS_BOTH);
+		
 		tA.setEditable(false);
 		tA.setBackground(Color.white);
 		tA.setForeground(Color.black);
@@ -84,7 +85,9 @@ public class MesquiteTextWindow extends MesquiteWindow implements FocusListener 
 	public MesquiteCommand getPasteCommand() {
 		return pasteCommand; 
 	}
-
+	public MQTextArea getTextArea(){
+		return tA;
+	}
 	/*.................................................................................................................*/
 	/** Gets the minimum height of the content area of the window */
 	public int getMinimumContentHeight(){

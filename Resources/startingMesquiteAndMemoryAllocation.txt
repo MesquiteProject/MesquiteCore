@@ -15,7 +15,7 @@ Run Mesquite by double clicking the file Mesquite_Start_Script.command.  If doub
 
 To give Mesquite even more memory, open the file with a text editor and edit the line:
 
-   java  -Xmx500M -Xss2m -Djava.library.path=lib -cp . mesquite.Mesquite
+   java  -Xmx500M -Xss2m -Djava.library.path=lib -jar Mesquite.jar
 
 The part -Xmx500M indicates how much heap memory to give to Mesquite in general. With more heap memory Mesquite can handle more trees, bigger matrices, bigger charts, and so on.
 The part -Xss2m indicates how much stack memory to give to each thread.  With more stack memory, Mesquite can handle bigger trees, e.g. more than 5000 taxa.  To be able to handle 10000 taxa, you may need to increase this to 4m.
@@ -24,11 +24,11 @@ If you change these settings, make sure you don't introduce any spaces.
 
 Here are some example configurations:
 
-   java  -Xmx1000M -Xss4m -Djava.library.path=lib -cp . mesquite.Mesquite
+   java  -Xmx1000M -Xss4m -Djava.library.path=lib -jar Mesquite.jar
 
 This can handle big matrices and trees, but you'll probably need at least 2 GB memory in your computer to use it conveniently.
 
-   java  -Xmx3000M -Xss4m -d64 -Djava.library.path=lib -cp . mesquite.Mesquite
+   java  -Xmx3000M -Xss4m -d64 -Djava.library.path=lib -jar Mesquite.jar
 
 This gives much memory to Mesquite, but 3000 MB (= 3 GB) memory exceeds the ability of 32 bit Java.  For that reason the command -d64 was added, to indicate you want to use 64 bit java.  This is available only on intel-based Macs with Core 2 Duo or better processors and updated versions of Java.
 

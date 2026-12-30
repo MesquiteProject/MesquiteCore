@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mesquite>
+  <externalCommunication version="1">
+    <appinfo>
+      <appname>blast</appname>
+      <compiledas>windows.x86</compiledas>
+      <path></path>
+      <version>2.16.0</version>
+      <URL>https://blast.ncbi.nlm.nih.gov/doc/blast-help/downloadblastdata.html#blast-executables</URL>
+      <licenseURL>https://www.ncbi.nlm.nih.gov/IEB/ToolBox/CPP_DOC/lxr/source/scripts/projects/blast/LICENSE</licenseURL>
+    </appinfo>
+  </externalCommunication>
+</mesquite>

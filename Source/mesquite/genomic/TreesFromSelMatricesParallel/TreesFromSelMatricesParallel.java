@@ -519,7 +519,7 @@ class TreeInferenceParallelMachine implements Parallelizable {
 			if (t instanceof MesquiteTree){
 				MesquiteTree tM = (MesquiteTree)t;
 				tM.setName(matrix.getName() + num + ".tree");
-				tM.attach(new MesquiteString("fromMatrix", matrix.getName()));
+				tM.attachIfUniqueNameAndClass(new MesquiteString("fromMatrix", matrix.getName()));
 			}
 		}
 		ownerModule.log(".");

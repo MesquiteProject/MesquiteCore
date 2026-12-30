@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mesquite>
+  <externalCommunication version="1">
+    <appinfo>
+      <appname>MAFFT</appname>
+      <compiledas>linux.x86</compiledas>
+      <path>mafft-linux64/mafft.bat</path>
+      <version>7.526</version>
+      <URL>https://mafft.cbrc.jp</URL>
+      <licenseURL>
+      https://www.gnu.org/licenses/gpl-3.0.txt
+      </licenseURL>
+    </appinfo>
+  </externalCommunication>
+</mesquite>

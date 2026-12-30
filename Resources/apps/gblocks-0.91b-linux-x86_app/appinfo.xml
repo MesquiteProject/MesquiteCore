@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mesquite>
+  <externalCommunication version="1">
+    <appinfo>
+      <appname>Gblocks</appname>
+      <compiledas>linux.x86</compiledas>
+      <path>Gblocks</path>
+      <version>0.91b</version>
+      <URL>https://www.biologiaevolutiva.org/jcastresana/Gblocks.html</URL>
+    </appinfo>
+  </externalCommunication>
+</mesquite>

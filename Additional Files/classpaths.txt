@@ -1,0 +1,10 @@
+# Paths to extra packages
+# To use this file, move it into Mesquite_Folder
+#
+# To disable a package, put a # at the start of its line
+#
+../../Mesquite-Zephyr/Mesquite_Folder
+../../Chromaseq/Mesquite_Folder
+../../Cartographer/Mesquite_Folder
+../../Mesquite_On_Deck/Mesquite_Folder
+../../TreeSetVis/Mesquite_Folder

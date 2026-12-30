@@ -1,0 +1,5 @@
+This app contains BLAST. 
+
+The program cannot be run by double clicking this app. The contents of this app are used by Mesquite.
+
+Please do not edit or modify this message. If you do, the program might not run.

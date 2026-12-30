@@ -235,7 +235,7 @@ public class ExplanationArea extends MousePanel implements TextListener, Mesquit
 					int end = explTextArea.getSelectionEnd();
 					if ("".equals(s))
 						s = null;
-					annotatable.setAnnotation(s, suppressNotify == 0);
+					if (annotatable != null) annotatable.setAnnotation(s, suppressNotify == 0);
 					explTextArea.setSelectionStart(start);
 					explTextArea.setSelectionEnd(end);
 				}

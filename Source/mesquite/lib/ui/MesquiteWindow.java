@@ -106,6 +106,7 @@ public abstract class MesquiteWindow implements Listable, Commandable, OwnedByMo
 	public static Vector classesCreated, countsOfClasses, countsOfClassesFinalized; //to detect memory leaks
 
 	public static Vector delayedRepaintQueue = new Vector(); //to be repainted in about 1-2 seconds (initially, to work around graphics bug affecting Chromaseq
+	public static Vector windowCheckQueue = new Vector(); //to be checked every second
 	public long drqTime = 0;
 
 	public boolean resetMenuPending = false;
@@ -445,7 +446,8 @@ public abstract class MesquiteWindow implements Listable, Commandable, OwnedByMo
 	public void addToDelayedRepaintQueue(long extraDelayTime){ 
 		// best to add extraDelayTime of at least 500 ms in case happens to be put on queue just before the thread looks for windows for delayed repainting
 		drqTime = System.currentTimeMillis() + extraDelayTime;
-		delayedRepaintQueue.addElement(this); 
+		if (delayedRepaintQueue.indexOf(this)>=0)
+			delayedRepaintQueue.addElement(this); 
 		//for execution, search for delayedRepaintQueue in ClockWatcherThread
 	}
 
@@ -784,6 +786,46 @@ public abstract class MesquiteWindow implements Listable, Commandable, OwnedByMo
 		return false;
 	}
 	/*.................................................................................................................*/
+	/** Returns the MesquiteWindow containing the component.  Returns null if not contained in a Frame*/
+	public static MesquiteWindow mesquiteWindowOfComponent(Component c){
+		if (c==null)
+			return null;
+		if (c instanceof OuterContentArea)
+			return ((OuterContentArea)c).getMesquiteWindow();
+
+		Container cont = c.getParent();
+		while (cont!= null && !(cont instanceof OuterContentArea) && !(cont instanceof Frame))
+			cont = cont.getParent();
+		if (cont instanceof OuterContentArea)
+			return ((OuterContentArea)cont).getMesquiteWindow();
+		return null;
+	}
+	/*.................................................................................................................*/
+	/** Returns the MesquiteWindow containing the component.  Returns null if not contained in a Frame*/
+	public static String ancestryOfComponent(Component c){
+		if (c==null)
+			return null;
+		if (c instanceof Frame)
+			return "Frame " + ((Frame)c).getTitle();
+		String anc = MesquiteModule.getShortClassName(c.getClass());
+		Container cont = c.getParent();
+		while (cont!= null && !(cont instanceof Frame)){
+			cont = cont.getParent();
+			if (cont == null)
+				anc += "< null";
+			else
+				anc += "<" + MesquiteModule.getShortClassName(cont.getClass());
+			if (cont instanceof OuterContentArea) {
+				MesquiteWindow w = ((OuterContentArea)cont).getMesquiteWindow();
+				if (w != null)
+					anc += " WINDOW " + w.getTitle();
+			}
+		}
+		if (cont instanceof Frame)
+			anc += "< Frame " + ((Frame)cont).getTitle();
+		return anc;
+	}
+	/*.................................................................................................................*/
 	/** Returns the Frame containing the component.  Returns null if not contained in a Frame*/
 	public static Frame frameOfComponent(Frame c){
 		return c;
@@ -926,6 +968,17 @@ public abstract class MesquiteWindow implements Listable, Commandable, OwnedByMo
 			rpAll(infoBar);
 		}
 	}
+	
+	/*.................................................................................................................*/
+	/** calls repaint of all components*/
+	public void delayedRepaintAll() {
+		repaintAll();
+	}
+	/*.................................................................................................................*/
+	/** Checks at request (MesuiteWindow.windowCheckQueue)*/
+	public void clockWatcherChecking() {
+	}
+
 	/*.................................................................................................................*/
 	/** calls repaint of all components*/
 	public void repaintAll() {
@@ -3428,6 +3481,8 @@ public abstract class MesquiteWindow implements Listable, Commandable, OwnedByMo
 			removeAll();
 			disposing = true;
 			numDisposing++;
+			MesquiteWindow.delayedRepaintQueue.removeElement(this);
+			MesquiteWindow.windowCheckQueue.removeElement(this);
 			if (ownerModule != null && ownerModule.getProject()!=null && ownerModule.getProject().activeWindowOfProject == this)
 				ownerModule.getProject().activeWindowOfProject = null;
 			hide();

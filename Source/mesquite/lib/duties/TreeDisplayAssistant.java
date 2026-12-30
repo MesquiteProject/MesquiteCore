@@ -20,7 +20,8 @@ import mesquite.lib.tree.TreeDisplayExtra;
 
 
 /* ======================================================================== */
-/*A superclass for the various subclasses of TreeDisplayAssistants (I, D and A)*/
+/*A superclass for the various subclasses of TreeDisplayAssistants (I, D and A). 
+ * If a module subclasses this directly, it won't appear in UI's, but it can be used by commanding the tree window via newAssistant*/
 
 public abstract class TreeDisplayAssistant extends TreeWDIAssistant  {
 	

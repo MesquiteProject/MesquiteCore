@@ -51,9 +51,13 @@ public class LogWindow extends ConsoleWindow implements SystemWindow {
 		searchStrip.setVisible(true);
 		
 		tA.setLocation(0, bannerHeight);
-		
+		tA.setName("LOG text area");
+		tA.setStormDelay(500);
 		//setBackground(ColorDistribution.paleGoldenRod);
 		setBackground(ColorDistribution.mesquiteBrown);
+		if (MesquiteTrunk.isMacOS() && MesquiteTrunk.getOSXMajorVersion()>15){
+			MesquiteWindow.windowCheckQueue.addElement(this);
+		}
 		//setBackground(ColorTheme.getInterfaceBackground());
 
 	}
@@ -62,6 +66,18 @@ public class LogWindow extends ConsoleWindow implements SystemWindow {
 	}
 	public boolean permitViewMode(){
 		return false;
+	}
+	/*.................................................................................................................*/
+	/** calls repaint of all components
+	public void delayedRepaintAll() {
+		if (tA.verbose) Debugg.errln(" delayedRepaintAll ");
+		tA.clockCheckAfterDelay = true;
+		repaintAll();
+	}
+	*/
+	public void clockWatcherChecking() {
+		if (tA != null)
+			tA.clockWatcherCheck();
 	}
 
 	/** Returns menu location for item to bring the window to the for (0 = custom or don't show; 1 = system area of Windows menu; 2 = after system area of Windows menu)*/
