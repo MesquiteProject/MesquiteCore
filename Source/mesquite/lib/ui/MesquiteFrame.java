@@ -1532,8 +1532,9 @@ public class MesquiteFrame extends Frame implements Commandable, MQComponent {
 
 	
 	private boolean checkAndResetInsets(int width, int height){
-		if (windows == null)
+		if (windows == null) {
 			return true;
+		}
 		Insets insets = getInsets();
 		if (oldInsetTop!=insets.top || oldInsetBottom !=insets.bottom || oldInsetRight!= insets.right || oldInsetLeft != insets.left) {
 			int totalNeededWidth = width+(insets.right-oldInsetRight)+(insets.left-oldInsetLeft);
