@@ -13,6 +13,7 @@ GNU Lesser General Public License.  (http://www.gnu.org/copyleft/lesser.html)
 */
 package mesquite.lib.duties;
 
+import java.awt.Color;
 import java.awt.Font;
 import java.awt.Graphics;
 
@@ -42,7 +43,12 @@ public abstract class DrawNamesTreeDisplay extends MesquiteModule  {
    	 }
    	 /** Returns font for node locs modules to use for fontMetrics. */
    	public abstract Font getFont();
-   	 /** Draw names on tree in given tree display. */
+
+  	 /** Returns color for taxon number it. */
+public abstract Color getTaxonNameColor(Tree tree, int it);
+
+			
+			/** Draw names on tree in given tree display. */
 	public abstract void drawNames(TreeDisplay treeDisplay, Tree tree, int drawnRoot, Graphics g);
    	 /** Find the taxon name box at x,y (returns 0 if none).  NOTE: this system is not great; it relies on
    	 taxon name box locations calculated the last time drawNames was called.  This works fine if this module

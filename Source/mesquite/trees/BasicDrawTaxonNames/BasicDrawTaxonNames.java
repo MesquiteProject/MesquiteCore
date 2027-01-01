@@ -665,6 +665,28 @@ public class BasicDrawTaxonNames extends DrawNamesTreeDisplay {
 			return null;
 		return color;
 	}
+	
+	/*.................................................................................................................*/
+	public Color getTaxonNameColor(Tree tree, int taxonNumber){
+		Taxa taxa = tree.getTaxa();
+		int N = tree.nodeOfTaxonNumber(taxonNumber);
+		Color taxonColor;
+		if (!tree.anySelected() || tree.getSelected(N))
+			taxonColor = fontColor;
+		else
+			taxonColor = fontColorLight;
+
+		Color tempColor = Color.black;
+		if (!tree.isLeftmostTerminalOfCollapsedClade(N))
+			tempColor = colorerTask.getTaxonNameColor(taxa, taxonNumber);
+		else
+			tempColor = getCladeNamesColor(tree, tree.deepestCollapsedAncestor(N));
+		if (tempColor != null){
+			taxonColor = tempColor;
+		}
+		return taxonColor;
+	}
+
 /* ===========================================================*/
 	/* ===========================================================*/
 	/*...&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&.*/

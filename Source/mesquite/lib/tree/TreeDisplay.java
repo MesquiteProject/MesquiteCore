@@ -207,6 +207,9 @@ public class TreeDisplay extends TaxaTreeDisplay  {
 	public Font getTaxonNamesFont(){
 		return namesTask.getFont();
 	}
+	public Color getTaxonNamesColor(int it){
+		return namesTask.getTaxonNameColor(tree, it);
+	}
 	/*.................................................................................................................*/
 	public void setSize(int width, int height ){
 		super.setSize(width, height);

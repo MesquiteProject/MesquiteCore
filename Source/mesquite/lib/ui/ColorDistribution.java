@@ -643,6 +643,14 @@ public class ColorDistribution {
 		Color std = getStandardColor((int)oldCode);
 		return hexFromColor(std);
 	}
+	public static String googleHexFromColor(Color c){
+		if (c == null)
+			return null;
+
+		//        <color>ff0000ff</color> <!-- Opaque Red (aa=ff, bb=00, gg=00, rr=ff) -->
+
+		return "ff" + fillToTwo(Integer.toHexString(c.getBlue())) + fillToTwo(Integer.toHexString(c.getGreen())) + fillToTwo(Integer.toHexString(c.getRed()));
+	}
 	public static String hexFromColor(Color c){
 		if (c == null)
 			return null;
