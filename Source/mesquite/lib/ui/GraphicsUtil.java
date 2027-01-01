@@ -1142,6 +1142,31 @@ public class GraphicsUtil {
 		}
 	}
 	/* -------------------------------------------------*/
+	public static void fillCircleAtCenter(Graphics g, double centerX, double centerY, double radius, float opacity){
+		fillOval(g, centerX-radius, centerY-radius, radius*2, radius*2, opacity);
+	}
+	/* -------------------------------------------------*/
+	public static void drawCircleAtCenter(Graphics g, double centerX, double centerY, double radius, float strokeWidth){
+		drawOval(g, centerX-radius, centerY-radius, radius*2, radius*2, strokeWidth);
+	}
+	/* -------------------------------------------------*/
+	public static void fillOval(Graphics g, double x, double y, double w, double h, float opacity){
+		try {
+			Graphics2D g2 = (Graphics2D)g;
+			Composite oldC = g2.getComposite();
+			g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, opacity));
+			RenderingHints rh = g2.getRenderingHints();
+			g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+			Ellipse2D oval = new Ellipse2D.Double(x,y,w,h);
+			g2.fill(oval); 
+			g2.setRenderingHints(rh);
+			g2.setComposite(oldC);
+		}
+		catch(NullPointerException e){
+			MesquiteMessage.warnProgrammer("npe in draw oval x " + x + " y " + y + " w " + w + " h " + h);
+		}
+	}
+	/* -------------------------------------------------*/
 	public static void drawOval(Graphics g, double x, double y, double w, double h, float strokeWidth){
 		try {
 			Graphics2D g2 = (Graphics2D)g;

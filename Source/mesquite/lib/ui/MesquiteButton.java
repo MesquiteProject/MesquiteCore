@@ -20,13 +20,20 @@ import java.awt.Graphics;
 import java.awt.Image;
 import java.awt.MediaTracker;
 import java.awt.Polygon;
+import java.util.List;
 
 import mesquite.lib.CommandChecker;
+import mesquite.lib.Debugg;
 import mesquite.lib.Explainable;
 import mesquite.lib.MesquiteCommand;
 import mesquite.lib.MesquiteEvent;
+import mesquite.lib.MesquiteException;
+import mesquite.lib.MesquiteInteger;
+import mesquite.lib.MesquiteLong;
 import mesquite.lib.MesquiteModule;
 import mesquite.lib.MesquiteTrunk;
+import mesquite.lib.ObjectContainer;
+import mesquite.lib.ParseUtil;
 import mesquite.lib.simplicity.InterfaceManager;
 
 /* ��������������������������� commands ������������������������������� */
@@ -44,6 +51,8 @@ public class MesquiteButton extends MousePanel implements Explainable, ImageOwne
 	MesquiteCommand command;
 	public String arguments;
 	boolean on = false;
+	int flash = 0;
+	MesquiteCommand flashCommand;
 	private MediaTracker mt;
 	MesquiteTool tool;
 	int scheme;
@@ -56,6 +65,8 @@ public class MesquiteButton extends MousePanel implements Explainable, ImageOwne
 	public MesquiteButton (MesquiteModule ownerModule, MesquiteCommand command, String arguments, boolean initialState, String imagePath, int height, int width) {
 		this.image = MesquiteImage.getImage(imagePath);
 		this.ownerModule = ownerModule;
+		flashCommand = new MesquiteCommand("flash", this);
+		flashCommand.setSuppressLogging(true);
 		mt= new MediaTracker(ownerModule.containerOfModule().getOuterContentsArea());
 		mt.addImage(this.image, 0);
 		scheme = ColorDistribution.getColorScheme(ownerModule);
@@ -77,6 +88,42 @@ public class MesquiteButton extends MousePanel implements Explainable, ImageOwne
 	public MesquiteCommand getCommand(){
 		return command;
 	}
+	
+	public Object doCommand(String commandName, String arguments, CommandChecker checker) {
+		if (checker.compare(this.getClass(), "Mouse down", "[modifiers as integer][click count][when][x][y]", commandName, "flash")) {
+			if (flash ==numFlashes){
+				flash = 0;
+				numFlashes = 0;
+				repaint();
+				return null;
+			}
+			else if (flash<numFlashes){
+				flash++;
+					repaint();
+					try {
+						Thread.sleep(flashDelay);
+					}
+					catch (Exception e){
+					}
+					flashCommand.doItMainThread(null, null, this);
+					return null;
+			}
+			flash = 0;
+			numFlashes = 0;
+			repaint();
+			return null;
+		}
+		return super.doCommand(commandName, arguments, checker);
+	}
+	int numFlashes;
+	int flashDelay;
+	public void flash(int numFlashes, int delay){
+		flash = 0;
+		this.numFlashes = numFlashes;
+		this.flashDelay = delay;
+		flashCommand.doItMainThread(null, null, this);
+	}
+	
 	public void dispose(){ 
 		if (mt!=null)
 			mt.removeImage(image);
@@ -160,7 +207,7 @@ public class MesquiteButton extends MousePanel implements Explainable, ImageOwne
 	}
 	public void setOffOn(boolean on) {
 		this.on = on;
-}
+	}
 	public void update (Graphics g) {
 		paint(g);
 	}
@@ -186,7 +233,7 @@ public class MesquiteButton extends MousePanel implements Explainable, ImageOwne
 			return true;
 		return tool.getEnabled();
 	}
-	
+
 	public void paint (Graphics g) {
 		if (MesquiteWindow.checkDoomed(this))
 			return;
@@ -207,13 +254,23 @@ public class MesquiteButton extends MousePanel implements Explainable, ImageOwne
 		if (showBackground){
 			offset = 5;
 			if (on){
-				g.setColor(ColorTheme.getActiveLight());
+				if (flash > 0 && flash % 2 != 0)
+					g.setColor(Color.yellow);
+				else if (flash > 0)
+					g.setColor(Color.black);
+				else 
+					g.setColor(ColorTheme.getActiveLight());
 				g.fillRoundRect(0, 0, totalWidth-1, totalHeight-1, 3, 3);
 				g.setColor(ColorTheme.getActiveDark());
 				g.drawRoundRect(0, 0, totalWidth-1, totalHeight-1, 3, 3);
 				//	drawImage(g, onImage[scheme],0,0, totalWidth, totalHeight, this);
 			}
 			else {
+				if (flash > 0 && flash % 2 != 0)
+					g.setColor(Color.yellow);
+				else if (flash > 0)
+					g.setColor(Color.black);
+				else 
 				g.setColor(ColorTheme.getInterfaceElement());
 				g.fillRoundRect(1, 1, totalWidth-3, totalHeight-3, 3, 3);
 				g.setColor(ColorTheme.getInterfaceEdgeNegative());
